@@ -67,5 +67,8 @@ describe('bevegelse', () => {
     expect(blokk).toMatch(/animation:\s*none !important/);
     expect(blokk).toMatch(/transition:\s*none !important/);
     expect(blokk).toMatch(/\[data-reveal\]\.vent\s*\{\s*opacity:\s*1/);
+    // Unntakene ved redusert bevegelse får bare tone (opacity), aldri bevegelse.
+    const unntak = [...blokk.matchAll(/animation:\s*([\w-]+)[^;]*!important/g)].map((m) => m[1]);
+    expect(unntak.filter((navn) => navn !== 'none' && navn !== 'tone')).toEqual([]);
   });
 });

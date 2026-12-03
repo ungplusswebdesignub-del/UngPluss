@@ -120,11 +120,38 @@ a {
     opacity: 0;
   }
 }
+@keyframes inn-bilde {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.97);
+  }
+}
+@keyframes bytt-fram {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+}
+@keyframes bytt-bak {
+  from {
+    opacity: 0;
+    transform: translate3d(-40px, 0, 0);
+  }
+}
+@keyframes zoom-inn {
+  from {
+    transform: scale(1.05);
+  }
+}
 
 /* Hero: ren CSS, starter med en gang og er ferdig på under ett sekund. */
 .inn {
   animation: inn var(--rolig) var(--kurve) both;
   animation-delay: calc(var(--d, 0) * 80ms);
+}
+.helt-bilde.inn {
+  animation-name: inn-bilde;
+  animation-duration: 900ms;
 }
 
 /* Scroll-reveal: main.ts legger på .vent bare på elementer under skjermkanten. */
@@ -457,6 +484,7 @@ a {
   margin-top: clamp(3rem, 6vw, 5rem);
 }
 .galleri-valg {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.75rem;
@@ -470,32 +498,40 @@ a {
   color: var(--lys-dempet);
   font: 600 0.9375rem var(--display);
   cursor: pointer;
+  transition: transform var(--rask) var(--kurve);
 }
 .galleri-valg button:hover,
 .galleri-valg button[aria-selected='true'] {
   color: var(--hvit);
 }
-.galleri-valg button::after {
-  content: '';
+.galleri-valg button:active {
+  transform: translateY(1px);
+}
+/* Én markør som glir til valgt fane. main.ts setter --x og --w (piksler) – transform, ikke left/width. */
+.galleri-strek {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: -1px;
+  width: 1px;
   height: 3px;
   background: var(--korall);
-  transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--middels) var(--kurve);
-}
-.galleri-valg button[aria-selected='true']::after {
-  transform: scaleX(1);
+  transform: translateX(var(--x, 0px)) scaleX(var(--w, 0));
+  transition: transform 420ms var(--kurve);
 }
 .galleri-scene {
   margin-top: 1.5rem;
 }
+/* Nytt bilde glir inn fra den siden du blar mot, og setter seg med en svak zoom. */
 .galleri-vis {
   margin: 0;
-  animation: tone var(--middels) var(--kurve);
+  animation: bytt-fram 480ms var(--kurve);
+}
+.galleri-scene[data-retning='bak'] .galleri-vis {
+  animation-name: bytt-bak;
+}
+.galleri-vis img {
+  animation: zoom-inn 900ms var(--kurve);
 }
 .galleri-vis .skjerm {
   border-radius: 10px;
@@ -717,7 +753,8 @@ a {
   }
 }
 
-/* Redusert bevegelse: alt vises umiddelbart, ingen animasjoner eller overganger. */
+/* Redusert bevegelse: ingenting flytter seg og alt vises umiddelbart.
+   Unntak: korte toninger (kun opacity) som tilbakemelding når du klikker. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -727,6 +764,13 @@ a {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .galleri-vis,
+  .kopier-status.vis {
+    animation: tone var(--middels) var(--kurve) !important;
+  }
+  .knapp::before {
+    transition: opacity var(--rask) var(--kurve) !important;
   }
   [data-reveal].vent {
     opacity: 1;

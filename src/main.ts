@@ -46,15 +46,30 @@ if (!roligBevegelse && 'IntersectionObserver' in window) {
 
 // Bildeveksler for Furefjellet (WAI-ARIA tabs: klikk eller piltaster).
 const faner = [...document.querySelectorAll<HTMLButtonElement>('.galleri [role="tab"]')];
+const scene = document.querySelector<HTMLElement>('.galleri-scene');
+const strek = document.querySelector<HTMLElement>('.galleri-strek');
+const flyttStrek = () => {
+  const valgt = faner.find((f) => f.getAttribute('aria-selected') === 'true');
+  if (!valgt || !strek) return;
+  strek.style.setProperty('--x', `${valgt.offsetLeft}px`);
+  strek.style.setProperty('--w', String(valgt.offsetWidth));
+};
 const velg = (valgt: HTMLButtonElement, fokus = false) => {
+  const forrige = faner.findIndex((f) => f.getAttribute('aria-selected') === 'true');
+  if (scene) scene.dataset.retning = faner.indexOf(valgt) < forrige ? 'bak' : 'fram';
   for (const fane of faner) {
     const aktiv = fane === valgt;
     fane.setAttribute('aria-selected', String(aktiv));
     fane.tabIndex = aktiv ? 0 : -1;
     document.getElementById(fane.getAttribute('aria-controls')!)!.hidden = !aktiv;
   }
+  flyttStrek();
   if (fokus) valgt.focus();
 };
+flyttStrek();
+// Fanebredden endres når fontene er lastet og når vinduet endrer størrelse.
+document.fonts.ready.then(flyttStrek);
+addEventListener('resize', flyttStrek);
 for (const fane of faner) {
   fane.addEventListener('click', () => velg(fane));
   fane.addEventListener('keydown', (e) => {

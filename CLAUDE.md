@@ -29,7 +29,9 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Animer kun `transform` og `opacity` – aldri `width`, `height`, `top`/`left`, marginer eller farger. `npm.cmd test` sjekker alle `transition` og `@keyframes`.
 - Bruk tokenene `--kurve`, `--rask` (160 ms), `--middels` (320 ms) og `--rolig` (640 ms). Ingen sprett, ingen overshoot, ingen løkker.
 - Hero: CSS-klassen `.inn` med `--d` for rekkefølge. Scroll-reveal: `data-reveal` (og eventuelt `--d`). `main.ts` skjuler bare elementer som ligger under skjermkanten ved lasting, og viser dem én gang – innhold kan aldri bli sittende på `opacity: 0`.
-- `prefers-reduced-motion: reduce` skrur av alle animasjoner og overganger; alt vises umiddelbart.
+- `prefers-reduced-motion: reduce` skrur av all bevegelse; alt vises umiddelbart. Eneste unntak er korte toninger (kun `opacity`) som tilbakemelding på klikk – bildeveksleren, knappenes hover-lag og kopier-beskjeden.
+- Bildeveksleren: én korall strek (`.galleri-strek`) glir til valgt fane, og nytt bilde glir inn fra siden du blar mot (`data-retning`).
+- Mange Windows-maskiner har «Animasjonseffekter» slått av, som gir redusert bevegelse. Slå det på under Innstillinger → Tilgjengelighet → Visuelle effekter for å se full bevegelse når du tester.
 - `npm.cmd run shots` scroller gjennom siden og feiler hvis noe blir sittende usynlig, ved JS-feil eller horisontal scroll.
 
 ## Furefjellet-bilder
