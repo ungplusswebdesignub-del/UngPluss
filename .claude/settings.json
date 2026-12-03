@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm.cmd run build)",
+      "Bash(npm.cmd run build *)",
+      "Bash(npm.cmd test)",
+      "Bash(npm.cmd test *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
+      "Bash(git pull)",
+      "Bash(git pull *)",
+      "PowerShell(npm.cmd run build)",
+      "PowerShell(npm.cmd run build *)",
+      "PowerShell(npm.cmd test)",
+      "PowerShell(npm.cmd test *)",
+      "PowerShell(git status)",
+      "PowerShell(git status *)",
+      "PowerShell(git fetch)",
+      "PowerShell(git fetch *)",
+      "PowerShell(git pull)",
+      "PowerShell(git pull *)"
+    ],
+    "deny": [
+      "Bash(git reset --hard)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean)",
+      "Bash(git clean *)",
+      "PowerShell(git reset --hard)",
+      "PowerShell(git reset --hard *)",
+      "PowerShell(git clean)",
+      "PowerShell(git clean *)"
+    ]
+  }
+}
