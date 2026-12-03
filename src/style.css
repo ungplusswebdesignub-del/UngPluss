@@ -143,15 +143,43 @@ a {
     transform: scale(1.05);
   }
 }
+@keyframes inn-ned {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+}
+@keyframes ord {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0);
+  }
+}
+@keyframes lysboks-inn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
 
-/* Hero: ren CSS, starter med en gang og er ferdig på under ett sekund. */
+/* Innlasting: ren CSS som starter ved første maling. Alt er på plass innen ett sekund
+   (npm.cmd test sjekker det). Rekkefølge: meny, overskrift ord for ord, bilde, ingress, knapper. */
 .inn {
   animation: inn var(--rolig) var(--kurve) both;
-  animation-delay: calc(var(--d, 0) * 80ms);
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+.inn-ned {
+  animation: inn-ned var(--middels) var(--kurve) both;
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+.ord-inn span {
+  display: inline-block;
+  animation: ord var(--rolig) var(--kurve) both;
+  animation-delay: calc(60ms + var(--i, 0) * 40ms);
 }
 .helt-bilde.inn {
   animation-name: inn-bilde;
-  animation-duration: 900ms;
+  animation-duration: 760ms;
 }
 
 /* Scroll-reveal: main.ts legger på .vent bare på elementer under skjermkanten. */
@@ -161,7 +189,28 @@ a {
 }
 [data-reveal].vent {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 32px, 0);
+}
+
+/* Fremdriftslinje under menyen. main.ts setter --p (0–1) i takt med rullingen – ingen overgang, den følger fingeren. */
+.fremdrift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--turkis);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+.skjult {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Knapper ---------- */
@@ -541,6 +590,75 @@ a {
   padding-block: 1.5rem;
   object-fit: contain;
 }
+
+/* Skjermbildene er knapper som åpner en forstørret visning. */
+.forstorr {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  cursor: zoom-in;
+}
+.forstorr img {
+  transition: transform var(--rolig) var(--kurve);
+}
+.forstorr:hover img,
+.forstorr:focus-visible img {
+  transform: scale(1.025);
+}
+.forstorr:not(.mangler)::after {
+  content: 'Vis større';
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--skifer);
+  color: var(--hvit);
+  font: 600 0.8125rem var(--display);
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity var(--middels) var(--kurve), transform var(--middels) var(--kurve);
+}
+.forstorr:hover::after,
+.forstorr:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+.forstorr.mangler {
+  cursor: default;
+}
+
+.lysboks {
+  width: min(1400px, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.lysboks::backdrop {
+  background: rgb(39 52 61 / 0.88);
+}
+.lysboks img {
+  width: 100%;
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.lysboks form {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.lysboks[open] img {
+  animation: lysboks-inn var(--middels) var(--kurve);
+}
+.lysboks[open]::backdrop {
+  animation: tone var(--middels) var(--kurve);
+}
 .case figcaption {
   margin-top: 0.85rem;
   font-size: 0.9375rem;
@@ -633,21 +751,27 @@ a {
   padding-block: var(--luft);
 }
 .kontakt-indre {
-  max-width: 54rem;
-  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
 }
 .kontakt p {
   margin-top: 1.25rem;
   font-size: 1.1875rem;
   color: var(--dempet);
-  max-width: 38rem;
+  max-width: 34rem;
+}
+.kontakt .direkte {
+  margin-top: 2.5rem;
+  font-size: 0.9375rem;
 }
 .epost {
   display: inline-block;
-  margin-top: 2.5rem;
+  margin-top: 0.25rem;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(1.25rem, 4.4vw, 2.75rem);
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
   letter-spacing: -0.035em;
   text-decoration-color: var(--korall);
   text-decoration-thickness: 0.12em;
@@ -662,14 +786,66 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
-.kopier-status {
+.kopier-status,
+.skjema-status {
   font-size: 0.9375rem;
   color: var(--dempet);
 }
-.kopier-status.vis {
-  animation: tone var(--middels) var(--kurve);
+.kopier-status.vis,
+.skjema-status.vis {
+  animation: inn var(--middels) var(--kurve);
+}
+
+.skjema {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 16px;
+  background: var(--papir);
+}
+.skjema label {
+  display: grid;
+  gap: 0.4rem;
+}
+.skjema label > span {
+  font: 700 0.9375rem var(--display);
+}
+.skjema small {
+  font: 500 0.8125rem var(--tekst);
+  color: var(--dempet);
+}
+.skjema input,
+.skjema textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--linje);
+  border-radius: 10px;
+  background: var(--hvit);
+  color: var(--skifer);
+  font: inherit;
+}
+.skjema textarea {
+  resize: vertical;
+}
+.skjema input:hover,
+.skjema textarea:hover {
+  border-color: var(--dempet);
+}
+.skjema input:focus,
+.skjema textarea:focus {
+  border-color: var(--skifer);
+}
+.skjema .knapp {
+  justify-self: start;
+}
+.skjema .skjema-hjelp {
+  margin-top: -0.5rem;
+  font-size: 0.875rem;
+}
+.skjema .skjema-status:empty {
+  display: none;
 }
 
 /* ---------- Bunntekst ---------- */
@@ -684,6 +860,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: end;
   gap: 2rem;
 }
 .bunn p + p {
@@ -702,11 +879,30 @@ a {
   list-style: none;
   margin: 0;
   padding: 0;
-  align-self: end;
 }
 .some a {
   color: var(--hvit);
   font-weight: 500;
+}
+.bevegelse-bryter {
+  padding: 0.45rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lys-tekst);
+  font: 500 0.875rem var(--tekst);
+  cursor: pointer;
+  transition: transform var(--rask) var(--kurve);
+}
+.bevegelse-bryter:hover {
+  border-color: var(--hvit);
+}
+.bevegelse-bryter:active {
+  transform: scale(0.97);
+}
+.bryter-tilstand {
+  font-weight: 700;
+  color: var(--hvit);
 }
 
 /* ---------- Responsivt ---------- */
@@ -714,7 +910,8 @@ a {
 @media (max-width: 900px) {
   .helt-indre,
   .case-hode,
-  .case-fot {
+  .case-fot,
+  .kontakt-indre {
     grid-template-columns: 1fr;
   }
   .helt-bilde {
@@ -753,31 +950,45 @@ a {
   }
 }
 
-/* Redusert bevegelse: ingenting flytter seg og alt vises umiddelbart.
-   Unntak: korte toninger (kun opacity) som tilbakemelding når du klikker. */
+/* ---------- Redusert bevegelse ----------
+   Skriptet i <head> setter html.rolig (systeminnstilling eller bryteren i bunnteksten) før første maling.
+   Da flytter ingenting seg og alt vises umiddelbart. Eneste unntak er korte toninger (kun opacity)
+   som tilbakemelding på klikk. Mediespørringen under dekker besøkende uten JavaScript. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
+  html:not(.full) *,
+  html:not(.full) *::before,
+  html:not(.full) *::after {
     animation: none !important;
     transition: none !important;
   }
-  .galleri-vis,
-  .kopier-status.vis {
-    animation: tone var(--middels) var(--kurve) !important;
-  }
-  .knapp::before {
-    transition: opacity var(--rask) var(--kurve) !important;
-  }
-  [data-reveal].vent {
-    opacity: 1;
-    transform: none;
-  }
-  .knapp:hover,
-  .knapp:active {
-    transform: none;
-  }
+}
+html.rolig {
+  scroll-behavior: auto;
+}
+html.rolig *,
+html.rolig *::before,
+html.rolig *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html.rolig .galleri-vis,
+html.rolig .kopier-status.vis,
+html.rolig .skjema-status.vis,
+html.rolig .lysboks[open] img {
+  animation: tone var(--middels) var(--kurve) !important;
+}
+html.rolig .knapp::before,
+html.rolig .forstorr::after {
+  transition: opacity var(--rask) var(--kurve) !important;
+}
+html.rolig [data-reveal].vent {
+  opacity: 1;
+  transform: none;
+}
+html.rolig .knapp:hover,
+html.rolig .knapp:active,
+html.rolig .forstorr:hover img,
+html.rolig .forstorr:focus-visible img,
+html.rolig .forstorr::after {
+  transform: none;
 }

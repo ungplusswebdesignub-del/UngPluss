@@ -9,6 +9,15 @@
     <meta property="og:description" content="Raske, tydelige nettsider som er bygget for akkurat din bedrift." />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#27343D" />
+    <script>
+      // Bevegelsesvalg før første maling: et lagret valg fra bryteren i bunnteksten vinner over systeminnstillingen.
+      (() => {
+        let valg = null;
+        try { valg = localStorage.getItem('bevegelse'); } catch {}
+        const rolig = valg === 'av' || (valg !== 'på' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        document.documentElement.classList.add(rolig ? 'rolig' : 'full');
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -19,36 +28,37 @@
 
     <header class="topp">
       <div class="ramme topp-indre">
-        <a class="merke" href="#" aria-label="UngPluss – til toppen">
+        <a class="merke inn-ned" style="--d: 0" href="#" aria-label="UngPluss – til toppen">
           <span class="merke-logo" aria-hidden="true"><span class="u">U</span>P<span class="pluss">+</span></span>
           <span class="merke-navn">UngPluss</span>
         </a>
-        <nav aria-label="Hovedmeny">
+        <nav class="inn-ned" style="--d: 1" aria-label="Hovedmeny">
           <ul class="meny">
             <li><a href="#portefolje">Portefølje</a></li>
             <li><a href="#slik-jobber-vi">Slik jobber vi</a></li>
             <li><a href="#kontakt">Kontakt</a></li>
           </ul>
         </nav>
-        <a class="knapp knapp-primar knapp-liten" href="mailto:Ungplusswebdesignub@gmail.com">Send e-post</a>
+        <a class="knapp knapp-primar knapp-liten inn-ned" style="--d: 2" href="#kontakt">Kontakt oss</a>
       </div>
+      <div class="fremdrift" aria-hidden="true"></div>
     </header>
 
     <main id="innhold">
       <section class="helt">
         <div class="ramme helt-indre">
           <div class="helt-tekst">
-            <h1 class="inn" style="--d: 0">Nettsider som gjør bedriften din lett å velge.</h1>
-            <p class="ingress inn" style="--d: 1">
+            <h1 class="ord-inn"><span style="--i: 0">Nettsider</span> <span style="--i: 1">som</span> <span style="--i: 2">gjør</span> <span style="--i: 3">bedriften</span> <span style="--i: 4">din</span> <span style="--i: 5">lett</span> <span style="--i: 6">å</span> <span style="--i: 7">velge.</span></h1>
+            <p class="ingress inn" style="--d: 4">
               Vi er UngPluss – Nathaniel, Oscar og Leonard. Vi designer og bygger skreddersydde nettsider for bedrifter som vil fremstå tydelige, moderne og troverdige. Raske å laste, gode på mobil og enkle å finne frem i.
             </p>
-            <div class="knapper inn" style="--d: 2">
+            <div class="knapper inn" style="--d: 5">
               <a class="knapp knapp-primar" href="mailto:Ungplusswebdesignub@gmail.com?subject=Nettside%20for%20bedriften%20v%C3%A5r">Fortell oss om bedriften</a>
               <a class="knapp knapp-sekundar" href="#portefolje">Se hva vi har laget</a>
             </div>
           </div>
 
-          <div class="helt-bilde inn" style="--d: 2">
+          <div class="helt-bilde inn" style="--d: 3">
             <figure class="nettleser">
               <div class="nettleser-linje" aria-hidden="true">ungplusswebdesignub-del.github.io/Furefjellet</div>
               <div class="skjerm" data-fil="01-hero-desktop.png">
@@ -101,27 +111,23 @@
             </div>
             <div class="galleri-scene">
               <figure class="galleri-vis" role="tabpanel" id="vis-3d" aria-labelledby="fane-3d">
-                <div class="skjerm" data-fil="02-3d-utforsk.png">
-                  <img src="assets/furefjellet/02-3d-utforsk.png" alt="3D-terrengmodellen av planområdet med fjorden, veiene og de planlagte husene" width="1440" height="900" loading="lazy" />
-                </div>
+                <button type="button" class="skjerm forstorr" data-fil="02-3d-utforsk.png">
+                  <img src="assets/furefjellet/02-3d-utforsk.png" alt="3D-terrengmodellen av planområdet med fjorden, veiene og de planlagte husene" width="1440" height="900" loading="lazy" /><span class="skjult">Vis større</span></button>
                 <figcaption>Terrengmodellen kan roteres og zoomes direkte i nettleseren, med sol fra morgen til kveld.</figcaption>
               </figure>
               <figure class="galleri-vis" role="tabpanel" id="vis-delomrade" aria-labelledby="fane-delomrade" hidden>
-                <div class="skjerm" data-fil="03-delomrade-panel.png">
-                  <img src="assets/furefjellet/03-delomrade-panel.png" alt="Sidepanel for delfelt B3 med antall boliger, areal og høyder ved siden av modellen" width="1440" height="900" loading="lazy" />
-                </div>
+                <button type="button" class="skjerm forstorr" data-fil="03-delomrade-panel.png">
+                  <img src="assets/furefjellet/03-delomrade-panel.png" alt="Sidepanel for delfelt B3 med antall boliger, areal og høyder ved siden av modellen" width="1440" height="900" loading="lazy" /><span class="skjult">Vis større</span></button>
                 <figcaption>Klikk på et delområde, så åpner et sidepanel med boliger, areal, høyder og boligtyper.</figcaption>
               </figure>
               <figure class="galleri-vis" role="tabpanel" id="vis-forside" aria-labelledby="fane-forside" hidden>
-                <div class="skjerm" data-fil="01-hero-desktop.png">
-                  <img src="assets/furefjellet/01-hero-desktop.png" alt="Forsiden til Furefjellet med navigasjon og 3D-modellen" width="1440" height="900" loading="lazy" />
-                </div>
+                <button type="button" class="skjerm forstorr" data-fil="01-hero-desktop.png">
+                  <img src="assets/furefjellet/01-hero-desktop.png" alt="Forsiden til Furefjellet med navigasjon og 3D-modellen" width="1440" height="900" loading="lazy" /><span class="skjult">Vis større</span></button>
                 <figcaption>Forsiden samler navigasjon, kontakt og modellen på én skjerm.</figcaption>
               </figure>
               <figure class="galleri-vis galleri-mobil" role="tabpanel" id="vis-mobil" aria-labelledby="fane-mobil" hidden>
-                <div class="skjerm" data-fil="04-mobil-hero.png">
-                  <img src="assets/furefjellet/04-mobil-hero.png" alt="Furefjellet på mobil med meny nederst på skjermen" width="390" height="844" loading="lazy" />
-                </div>
+                <button type="button" class="skjerm forstorr" data-fil="04-mobil-hero.png">
+                  <img src="assets/furefjellet/04-mobil-hero.png" alt="Furefjellet på mobil med meny nederst på skjermen" width="390" height="844" loading="lazy" /><span class="skjult">Vis større</span></button>
                 <figcaption>På mobil ligger menyen nederst, der tommelen når den.</figcaption>
               </figure>
             </div>
@@ -170,14 +176,35 @@
       </section>
 
       <section class="kontakt" id="kontakt" aria-labelledby="kontakt-tittel">
-        <div class="ramme kontakt-indre" data-reveal>
-          <h2 id="kontakt-tittel">Trenger nettsiden et løft – eller har dere ingen ennå?</h2>
-          <p>Send oss noen linjer om bedriften og hva dere ser for dere. Det er helt uforpliktende, og vi svarer med et konkret forslag til neste steg.</p>
-          <a class="epost" href="mailto:Ungplusswebdesignub@gmail.com">Ungplusswebdesignub@gmail.com</a>
-          <div class="kopier">
-            <button type="button" class="knapp knapp-sekundar knapp-liten" data-kopier="Ungplusswebdesignub@gmail.com">Kopier adressen</button>
-            <span class="kopier-status" role="status" aria-live="polite"></span>
+        <div class="ramme kontakt-indre">
+          <div class="kontakt-tekst" data-reveal>
+            <h2 id="kontakt-tittel">Trenger nettsiden et løft – eller har dere ingen ennå?</h2>
+            <p>Fortell kort om bedriften og hva dere ser for dere. Det er helt uforpliktende, og vi svarer med et konkret forslag til neste steg.</p>
+            <p class="direkte">Eller skriv direkte til</p>
+            <a class="epost" href="mailto:Ungplusswebdesignub@gmail.com">Ungplusswebdesignub@gmail.com</a>
+            <div class="kopier">
+              <button type="button" class="knapp knapp-sekundar knapp-liten" data-kopier="Ungplusswebdesignub@gmail.com">Kopier adressen</button>
+              <span class="kopier-status" role="status" aria-live="polite"></span>
+            </div>
           </div>
+
+          <form class="skjema" data-reveal style="--d: 1" data-skjema>
+            <label>
+              <span>Navn</span>
+              <input name="navn" autocomplete="name" required />
+            </label>
+            <label>
+              <span>Bedrift <small>(valgfritt)</small></span>
+              <input name="bedrift" autocomplete="organization" />
+            </label>
+            <label>
+              <span>Hva trenger dere hjelp med?</span>
+              <textarea name="melding" rows="5" required></textarea>
+            </label>
+            <button type="submit" class="knapp knapp-primar">Skriv e-posten</button>
+            <p class="skjema-hjelp">Teksten legges ferdig inn i e-postprogrammet ditt. Ingenting sendes før du trykker send der.</p>
+            <p class="skjema-status" role="status" aria-live="polite"></p>
+          </form>
         </div>
       </section>
     </main>
@@ -195,7 +222,13 @@
           <li><a href="https://www.tiktok.com/@ungpluss?lang=en" target="_blank" rel="noopener">TikTok</a></li>
           <li><a href="https://www.youtube.com/@Ung-PlussUB" target="_blank" rel="noopener">YouTube</a></li>
         </ul>
+        <button type="button" class="bevegelse-bryter" data-bevegelse-bryter aria-pressed="true">Animasjoner <span class="bryter-tilstand" aria-hidden="true">på</span></button>
       </div>
     </footer>
+
+    <dialog class="lysboks" aria-label="Forstørret skjermbilde">
+      <img alt="" />
+      <form method="dialog"><button class="knapp knapp-lys knapp-liten">Lukk</button></form>
+    </dialog>
   </body>
 </html>

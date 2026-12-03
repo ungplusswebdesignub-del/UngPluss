@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { manglendeBilder } from '../vite.config';
 
 const html = readFileSync('index.html', 'utf8');
 const css = readFileSync('src/style.css', 'utf8');
@@ -31,6 +32,20 @@ describe('innhold', () => {
     for (const bilde of bilder.filter((b) => !b.includes('qr-'))) {
       expect(existsSync(`public/${bilde}`), `mangler public/${bilde}`).toBe(true);
     }
+  });
+
+  it('bilder som mangler blir plassholdere, og QR-blokken fjernes til QR-filen finnes', () => {
+    const ingen = manglendeBilder(html, () => false);
+    expect(ingen).not.toMatch(/<img[^>]+assets\/furefjellet/);
+    expect(ingen).toContain('class="skjerm mangler"');
+    expect(ingen).not.toContain('class="qr"');
+
+    const bareQrMangler = manglendeBilder(html, (f) => !f.startsWith('qr-'));
+    expect(bareQrMangler).not.toContain('class="qr"');
+    expect(bareQrMangler).not.toContain('mangler"');
+
+    const qrSomPng = manglendeBilder(html, (f) => f !== 'qr-furefjellet.svg');
+    expect(qrSomPng).toContain('src="assets/furefjellet/qr-furefjellet.png"');
   });
 
   it('nevner hele teamet', () => {
