@@ -1,13 +1,15 @@
 :root {
+  /* Farger fra UP+-logoen */
   --skifer: #27343d;
   --skifer-2: #324049;
   --hvit: #ffffff;
   --papir: #f7f9fa;
   --turkis: #0ea5a4;
-  --turkis-2: #00a99d;
   --korall: #ff6b35;
   --linje: #dce3e7;
   --dempet: #55646e;
+  --lys-tekst: #d5dde2;
+  --lys-dempet: #b9c5cc;
 
   --display: 'Plus Jakarta Sans', system-ui, sans-serif;
   --tekst: 'Inter', system-ui, sans-serif;
@@ -15,6 +17,12 @@
 
   --bredde: 1200px;
   --luft: clamp(4.5rem, 10vw, 8.5rem);
+
+  /* Bevegelse: kun transform og opacity, rask ut-kurve uten overshoot */
+  --kurve: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rask: 160ms;
+  --middels: 320ms;
+  --rolig: 640ms;
 }
 
 *,
@@ -76,6 +84,10 @@ a {
   outline-color: var(--korall);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .ramme {
   width: min(100% - 2.5rem, var(--bredde));
   margin-inline: auto;
@@ -84,47 +96,108 @@ a {
 .hopp {
   position: absolute;
   left: 1rem;
-  top: -4rem;
+  top: 1rem;
   z-index: 20;
   padding: 0.6rem 1rem;
   background: var(--skifer);
   color: var(--hvit);
+  transform: translateY(-200%);
 }
 .hopp:focus {
-  top: 1rem;
+  transform: none;
 }
 
-/* Knapper */
+/* ---------- Bevegelse ---------- */
+
+@keyframes inn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+@keyframes tone {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hero: ren CSS, starter med en gang og er ferdig på under ett sekund. */
+.inn {
+  animation: inn var(--rolig) var(--kurve) both;
+  animation-delay: calc(var(--d, 0) * 80ms);
+}
+
+/* Scroll-reveal: main.ts legger på .vent bare på elementer under skjermkanten. */
+[data-reveal] {
+  transition: opacity var(--rolig) var(--kurve), transform var(--rolig) var(--kurve);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+[data-reveal].vent {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+/* ---------- Knapper ---------- */
+
 .knapp {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 3.25rem;
   padding: 0.85rem 1.5rem;
+  border: 0;
   border-radius: 999px;
   font-family: var(--display);
   font-weight: 700;
   font-size: 1rem;
   text-decoration: none;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  transition: transform var(--rask) var(--kurve);
+}
+/* Hover-tone som eget lag, så vi bare animerer opacity. */
+.knapp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--hvit);
+  opacity: 0;
+  transition: opacity var(--rask) var(--kurve);
 }
 .knapp:hover {
   transform: translateY(-2px);
+}
+.knapp:hover::before {
+  opacity: 0.16;
+}
+.knapp:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 60ms;
 }
 .knapp-primar {
   background: var(--korall);
   color: var(--skifer);
 }
-.knapp-primar:hover {
-  background: #ff7d4d;
-}
 .knapp-sekundar {
+  background: transparent;
   color: var(--skifer);
   box-shadow: inset 0 0 0 2px var(--skifer);
+}
+.knapp-sekundar::before {
+  background: var(--skifer);
+}
+.knapp-sekundar:hover::before {
+  opacity: 0.06;
 }
 .knapp-lys {
   color: var(--skifer);
   background: var(--hvit);
+}
+.knapp-lys::before {
+  background: var(--turkis);
 }
 .knapp-liten {
   min-height: 2.6rem;
@@ -132,12 +205,13 @@ a {
   font-size: 0.9375rem;
 }
 
-/* Toppmeny */
+/* ---------- Toppmeny ---------- */
+
 .topp {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(255 255 255 / 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--linje);
 }
@@ -180,16 +254,33 @@ a {
   padding: 0;
 }
 .meny a {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.4rem;
   font-weight: 500;
   font-size: 0.9375rem;
   text-decoration: none;
 }
-.meny a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--turkis);
+/* Understrek som tegnes fra venstre – transform, ikke width. */
+.meny a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.15rem;
+  height: 2px;
+  background: var(--turkis);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--middels) var(--kurve);
+}
+.meny a:hover::after,
+.meny a:focus-visible::after {
+  transform: scaleX(1);
 }
 
-/* Hero */
+/* ---------- Hero ---------- */
+
 .helt {
   padding-block: clamp(3rem, 7vw, 6rem) var(--luft);
   overflow: hidden;
@@ -228,17 +319,16 @@ a {
   margin: 0;
 }
 .nettleser {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--skifer);
-  box-shadow: 0 30px 60px -20px rgb(39 52 61 / 0.45);
-  transform: rotate(-1.5deg);
+  box-shadow: 0 30px 60px -24px rgb(39 52 61 / 0.45);
 }
 .nettleser-linje {
   padding: 0.55rem 1rem;
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: #b9c5cc;
+  color: var(--lys-dempet);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -247,15 +337,14 @@ a {
   position: absolute;
   left: -1.5rem;
   bottom: 0;
-  width: 26%;
-  padding: 6px;
-  border-radius: 22px;
+  width: 24%;
+  padding: 5px;
+  border-radius: 20px;
   background: var(--skifer);
   box-shadow: 0 24px 40px -16px rgb(39 52 61 / 0.5);
-  transform: rotate(3deg);
 }
 .telefon .skjerm {
-  border-radius: 16px;
+  border-radius: 15px;
   overflow: hidden;
   aspect-ratio: 390 / 844;
 }
@@ -267,7 +356,8 @@ a {
   color: var(--dempet);
 }
 
-/* Skjermbilder og plassholdere */
+/* ---------- Skjermbilder og plassholdere ---------- */
+
 .skjerm {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -277,12 +367,13 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
 }
 .skjerm.mangler img {
   display: none;
 }
 .skjerm.mangler::after {
-  content: 'Kommer: ' attr(data-fil);
+  content: 'Bildet mangler: ' attr(data-fil);
   position: absolute;
   inset: 0;
   display: grid;
@@ -291,13 +382,11 @@ a {
   text-align: center;
   font-family: var(--mono);
   font-size: 0.75rem;
-  color: #b9c5cc;
-  background: repeating-linear-gradient(135deg, transparent 0 12px, rgb(255 255 255 / 0.03) 12px 24px);
-  outline: 1px dashed rgb(255 255 255 / 0.18);
-  outline-offset: -10px;
+  color: var(--lys-dempet);
 }
 
-/* Case: Furefjellet */
+/* ---------- Case: Furefjellet ---------- */
+
 .case {
   position: relative;
   overflow: hidden;
@@ -313,7 +402,7 @@ a {
   fill: none;
   stroke: var(--turkis);
   stroke-width: 1.2;
-  opacity: 0.22;
+  opacity: 0.14;
   pointer-events: none;
 }
 .koter use {
@@ -328,13 +417,6 @@ a {
   column-gap: clamp(2rem, 6vw, 6rem);
   align-items: end;
 }
-.case-type {
-  grid-column: 1 / -1;
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  color: #d5dde2;
-  margin-bottom: 1rem;
-}
 .case h2 {
   font-size: clamp(3.25rem, 10vw, 8.5rem);
   font-weight: 800;
@@ -343,14 +425,13 @@ a {
 }
 .case-ingress {
   font-size: 1.125rem;
-  color: #d5dde2;
+  color: var(--lys-tekst);
   max-width: 36rem;
 }
 .fakta {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
   margin: 3rem 0 0;
   border-top: 1px solid rgb(255 255 255 / 0.15);
 }
@@ -360,7 +441,7 @@ a {
 }
 .fakta dt {
   font-size: 0.875rem;
-  color: #9fb0ba;
+  color: var(--lys-dempet);
 }
 .fakta dd {
   margin: 0.25rem 0 0;
@@ -371,26 +452,63 @@ a {
   color: var(--turkis);
 }
 
-.case-bilder {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1rem, 3vw, 2rem);
+/* Bildeveksler */
+.galleri {
   margin-top: clamp(3rem, 6vw, 5rem);
 }
-.case-bilder figure {
+.galleri-valg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.15);
+}
+.galleri-valg button {
+  position: relative;
+  padding: 0.9rem 0;
+  border: 0;
+  background: none;
+  color: var(--lys-dempet);
+  font: 600 0.9375rem var(--display);
+  cursor: pointer;
+}
+.galleri-valg button:hover,
+.galleri-valg button[aria-selected='true'] {
+  color: var(--hvit);
+}
+.galleri-valg button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--korall);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--middels) var(--kurve);
+}
+.galleri-valg button[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+.galleri-scene {
+  margin-top: 1.5rem;
+}
+.galleri-vis {
   margin: 0;
+  animation: tone var(--middels) var(--kurve);
 }
-.case-bilder figure:nth-child(2) {
-  margin-top: 4rem;
-}
-.case-bilder .skjerm {
+.galleri-vis .skjerm {
   border-radius: 10px;
   overflow: hidden;
+}
+.galleri-mobil .skjerm img {
+  padding-block: 1.5rem;
+  object-fit: contain;
 }
 .case figcaption {
   margin-top: 0.85rem;
   font-size: 0.9375rem;
-  color: #b9c5cc;
+  color: var(--lys-dempet);
 }
 
 .case-fot {
@@ -411,17 +529,8 @@ a {
   max-width: 40rem;
 }
 .leveranser li {
-  position: relative;
-  padding: 0.7rem 0 0.7rem 1.75rem;
+  padding: 0.7rem 0;
   border-bottom: 1px solid rgb(255 255 255 / 0.12);
-}
-.leveranser li::before {
-  content: '+';
-  position: absolute;
-  left: 0;
-  font-family: var(--display);
-  font-weight: 800;
-  color: var(--korall);
 }
 .qr {
   margin: 0;
@@ -437,11 +546,9 @@ a {
   object-fit: contain;
   padding: 0.6rem;
 }
-.skjerm-qr.mangler {
-  background: var(--skifer-2);
-}
 
-/* Slik jobber vi */
+/* ---------- Slik jobber vi ---------- */
+
 .steg {
   background: var(--papir);
   padding-block: var(--luft);
@@ -484,7 +591,8 @@ a {
   color: var(--dempet);
 }
 
-/* Kontakt */
+/* ---------- Kontakt ---------- */
+
 .kontakt {
   padding-block: var(--luft);
 }
@@ -511,14 +619,28 @@ a {
   overflow-wrap: anywhere;
 }
 .epost:hover {
-  color: var(--skifer-2);
   text-decoration-color: var(--turkis);
 }
+.kopier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+.kopier-status {
+  font-size: 0.9375rem;
+  color: var(--dempet);
+}
+.kopier-status.vis {
+  animation: tone var(--middels) var(--kurve);
+}
 
-/* Bunntekst */
+/* ---------- Bunntekst ---------- */
+
 .bunn {
   background: var(--skifer);
-  color: #d5dde2;
+  color: var(--lys-tekst);
   padding-block: 3.5rem;
   font-size: 0.9375rem;
 }
@@ -551,7 +673,8 @@ a {
   font-weight: 500;
 }
 
-/* Responsivt */
+/* ---------- Responsivt ---------- */
+
 @media (max-width: 900px) {
   .helt-indre,
   .case-hode,
@@ -561,8 +684,9 @@ a {
   .helt-bilde {
     max-width: 40rem;
   }
+  /* Når bildet står alene i full bredde, dekker telefonen PC-bildet. Mobilvisningen finnes i bildeveksleren. */
   .telefon {
-    left: 0;
+    display: none;
   }
   .case-ingress {
     margin-top: 1.5rem;
@@ -573,17 +697,9 @@ a {
 }
 
 @media (max-width: 640px) {
-  .meny {
-    display: none;
-  }
+  .meny,
   .merke-navn {
     display: none;
-  }
-  .case-bilder {
-    grid-template-columns: 1fr;
-  }
-  .case-bilder figure:nth-child(2) {
-    margin-top: 0;
   }
   .helt-bildetekst {
     position: static;
@@ -593,19 +709,31 @@ a {
   .helt-bilde {
     padding-bottom: 0;
   }
-  .telefon {
-    bottom: 2.5rem;
+  .galleri-valg {
+    gap: 0.25rem 1.25rem;
+  }
+  .galleri-mobil .skjerm {
+    aspect-ratio: 3 / 4;
   }
 }
 
+/* Redusert bevegelse: alt vises umiddelbart, ingen animasjoner eller overganger. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .knapp {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  .knapp:hover {
+  [data-reveal].vent {
+    opacity: 1;
+    transform: none;
+  }
+  .knapp:hover,
+  .knapp:active {
     transform: none;
   }
 }

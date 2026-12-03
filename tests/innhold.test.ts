@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync('index.html', 'utf8');
+const css = readFileSync('src/style.css', 'utf8');
 const synligTekst = html
   .replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ')
   .replace(/<[^>]+>/g, ' ');
@@ -20,10 +21,15 @@ describe('innhold', () => {
     }
   });
 
-  it('lenker til Furefjellet og har plassholdere for Oscars filer', () => {
+  it('lenker til Furefjellet, og alle bilder den viser finnes i public/', () => {
     expect(html).toContain('href="https://ungplusswebdesignub-del.github.io/Furefjellet/"');
-    for (const fil of ['01-hero-desktop.png', '02-3d-utforsk.png', '03-delomrade-panel.png', '04-mobil-hero.png', 'qr-furefjellet.svg']) {
-      expect(html).toContain(`src="furefjellet/${fil}"`);
+    const bilder = [...html.matchAll(/src="(assets\/furefjellet\/[^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(bilder)).toEqual(
+      new Set(['01-hero-desktop.png', '02-3d-utforsk.png', '03-delomrade-panel.png', '04-mobil-hero.png', 'qr-furefjellet.svg'].map((f) => `assets/furefjellet/${f}`)),
+    );
+    // QR-koden er valgfri: main.ts skjuler QR-blokken til filen er lagt inn.
+    for (const bilde of bilder.filter((b) => !b.includes('qr-'))) {
+      expect(existsSync(`public/${bilde}`), `mangler public/${bilde}`).toBe(true);
     }
   });
 
@@ -38,8 +44,28 @@ describe('innhold', () => {
       expect(tekst).not.toMatch(/—/); // bruk –, ikke em-strek
     }
   });
+});
 
-  it('feiler på feil typografi (selvsjekk)', () => {
-    expect('han sa "hei" - ok').toMatch(/\s-{1,2}\s/);
+describe('bevegelse', () => {
+  const tillatt = new Set(['opacity', 'transform', 'none']);
+
+  it('overganger animerer bare transform og opacity', () => {
+    const egenskaper = [...css.matchAll(/transition:\s*([^;]+);/g)].flatMap((m) => m[1].split(',').map((del) => del.trim().split(/\s+/)[0]));
+    expect(egenskaper.length).toBeGreaterThan(0);
+    expect(egenskaper.filter((e) => !tillatt.has(e))).toEqual([]);
+  });
+
+  it('keyframes animerer bare transform og opacity', () => {
+    const blokker = [...css.matchAll(/@keyframes\s+[\w-]+\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
+    expect(blokker.length).toBeGreaterThan(0);
+    const egenskaper = blokker.flatMap((b) => [...b.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]));
+    expect(egenskaper.filter((e) => !tillatt.has(e))).toEqual([]);
+  });
+
+  it('skrur av all bevegelse ved prefers-reduced-motion', () => {
+    const blokk = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(blokk).toMatch(/animation:\s*none !important/);
+    expect(blokk).toMatch(/transition:\s*none !important/);
+    expect(blokk).toMatch(/\[data-reveal\]\.vent\s*\{\s*opacity:\s*1/);
   });
 });

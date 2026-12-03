@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "shots": "node tests/shots.mjs"
+    "shots": "node tests/shots.mjs",
+    "bilder": "node scripts/furefjellet-bilder.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

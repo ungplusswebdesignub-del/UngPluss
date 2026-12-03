@@ -38,26 +38,26 @@
       <section class="helt">
         <div class="ramme helt-indre">
           <div class="helt-tekst">
-            <h1>Nettsider som gjør bedriften din lett å velge.</h1>
-            <p class="ingress">
+            <h1 class="inn" style="--d: 0">Nettsider som gjør bedriften din lett å velge.</h1>
+            <p class="ingress inn" style="--d: 1">
               Vi er UngPluss – Nathaniel, Oscar og Leonard. Vi designer og bygger skreddersydde nettsider for bedrifter som vil fremstå tydelige, moderne og troverdige. Raske å laste, gode på mobil og enkle å finne frem i.
             </p>
-            <div class="knapper">
+            <div class="knapper inn" style="--d: 2">
               <a class="knapp knapp-primar" href="mailto:Ungplusswebdesignub@gmail.com?subject=Nettside%20for%20bedriften%20v%C3%A5r">Fortell oss om bedriften</a>
               <a class="knapp knapp-sekundar" href="#portefolje">Se hva vi har laget</a>
             </div>
           </div>
 
-          <div class="helt-bilde">
+          <div class="helt-bilde inn" style="--d: 2">
             <figure class="nettleser">
               <div class="nettleser-linje" aria-hidden="true">ungplusswebdesignub-del.github.io/Furefjellet</div>
               <div class="skjerm" data-fil="01-hero-desktop.png">
-                <img src="furefjellet/01-hero-desktop.png" alt="Forsiden til Furefjellet-prosjektet på PC" width="1440" height="900" />
+                <img src="assets/furefjellet/01-hero-desktop.png" alt="Forsiden til Furefjellet med 3D-modellen av planområdet" width="1440" height="900" fetchpriority="high" />
               </div>
             </figure>
             <figure class="telefon">
               <div class="skjerm" data-fil="04-mobil-hero.png">
-                <img src="furefjellet/04-mobil-hero.png" alt="Forsiden til Furefjellet-prosjektet på mobil" width="390" height="844" />
+                <img src="assets/furefjellet/04-mobil-hero.png" alt="Forsiden til Furefjellet på mobil" width="390" height="844" />
               </div>
             </figure>
             <p class="helt-bildetekst">Siste leveranse: <a href="#portefolje">Furefjellet</a></p>
@@ -76,12 +76,10 @@
           <use href="#kote" transform="translate(520 300) rotate(24) scale(1.06) translate(-520 -300)" />
           <use href="#kote" transform="translate(520 300) rotate(34) scale(0.82) translate(-520 -300)" />
           <use href="#kote" transform="translate(520 300) rotate(44) scale(0.58) translate(-520 -300)" />
-          <use href="#kote" transform="translate(520 300) rotate(56) scale(0.36) translate(-520 -300)" />
         </svg>
 
         <div class="ramme case-indre">
-          <div class="case-hode">
-            <p class="case-type">Flaggskip-case</p>
+          <div class="case-hode" data-reveal>
             <h2 id="case-tittel">Furefjellet</h2>
             <p class="case-ingress">
               Interaktiv prosjektside for områdeplanen Dalstø–Mjåtveitstø. Planområdet er på rundt 696,5 dekar og åpner for inntil 800 boliger. Vi gjorde det mulig å utforske hele området i nettleseren – uten å laste ned noe.
@@ -93,22 +91,42 @@
             </dl>
           </div>
 
-          <div class="case-bilder">
-            <figure>
-              <div class="skjerm" data-fil="02-3d-utforsk.png">
-                <img src="furefjellet/02-3d-utforsk.png" alt="3D-terrengmodellen av Furefjellet i nettleseren" width="1440" height="900" loading="lazy" />
-              </div>
-              <figcaption>Terrengmodellen kan roteres og zoomes direkte i nettleseren.</figcaption>
-            </figure>
-            <figure>
-              <div class="skjerm" data-fil="03-delomrade-panel.png">
-                <img src="furefjellet/03-delomrade-panel.png" alt="Sidepanel med informasjon om et valgt delområde" width="1440" height="900" loading="lazy" />
-              </div>
-              <figcaption>Klikk på et delområde, så åpner et sidepanel med detaljene.</figcaption>
-            </figure>
+          <div class="galleri" data-reveal>
+            <div class="galleri-valg" role="tablist" aria-label="Visninger av Furefjellet">
+              <button type="button" role="tab" id="fane-3d" aria-controls="vis-3d" aria-selected="true">3D-modell</button>
+              <button type="button" role="tab" id="fane-delomrade" aria-controls="vis-delomrade" aria-selected="false" tabindex="-1">Delområde</button>
+              <button type="button" role="tab" id="fane-forside" aria-controls="vis-forside" aria-selected="false" tabindex="-1">Forside</button>
+              <button type="button" role="tab" id="fane-mobil" aria-controls="vis-mobil" aria-selected="false" tabindex="-1">Mobil</button>
+            </div>
+            <div class="galleri-scene">
+              <figure class="galleri-vis" role="tabpanel" id="vis-3d" aria-labelledby="fane-3d">
+                <div class="skjerm" data-fil="02-3d-utforsk.png">
+                  <img src="assets/furefjellet/02-3d-utforsk.png" alt="3D-terrengmodellen av planområdet med fjorden, veiene og de planlagte husene" width="1440" height="900" loading="lazy" />
+                </div>
+                <figcaption>Terrengmodellen kan roteres og zoomes direkte i nettleseren, med sol fra morgen til kveld.</figcaption>
+              </figure>
+              <figure class="galleri-vis" role="tabpanel" id="vis-delomrade" aria-labelledby="fane-delomrade" hidden>
+                <div class="skjerm" data-fil="03-delomrade-panel.png">
+                  <img src="assets/furefjellet/03-delomrade-panel.png" alt="Sidepanel for delfelt B3 med antall boliger, areal og høyder ved siden av modellen" width="1440" height="900" loading="lazy" />
+                </div>
+                <figcaption>Klikk på et delområde, så åpner et sidepanel med boliger, areal, høyder og boligtyper.</figcaption>
+              </figure>
+              <figure class="galleri-vis" role="tabpanel" id="vis-forside" aria-labelledby="fane-forside" hidden>
+                <div class="skjerm" data-fil="01-hero-desktop.png">
+                  <img src="assets/furefjellet/01-hero-desktop.png" alt="Forsiden til Furefjellet med navigasjon og 3D-modellen" width="1440" height="900" loading="lazy" />
+                </div>
+                <figcaption>Forsiden samler navigasjon, kontakt og modellen på én skjerm.</figcaption>
+              </figure>
+              <figure class="galleri-vis galleri-mobil" role="tabpanel" id="vis-mobil" aria-labelledby="fane-mobil" hidden>
+                <div class="skjerm" data-fil="04-mobil-hero.png">
+                  <img src="assets/furefjellet/04-mobil-hero.png" alt="Furefjellet på mobil med meny nederst på skjermen" width="390" height="844" loading="lazy" />
+                </div>
+                <figcaption>På mobil ligger menyen nederst, der tommelen når den.</figcaption>
+              </figure>
+            </div>
           </div>
 
-          <div class="case-fot">
+          <div class="case-fot" data-reveal>
             <div>
               <h3>Dette leverte vi</h3>
               <ul class="leveranser">
@@ -122,7 +140,7 @@
             </div>
             <figure class="qr">
               <div class="skjerm skjerm-qr" data-fil="qr-furefjellet.svg">
-                <img src="furefjellet/qr-furefjellet.svg" alt="QR-kode som åpner Furefjellet-siden" width="160" height="160" loading="lazy" />
+                <img src="assets/furefjellet/qr-furefjellet.svg" alt="QR-kode som åpner Furefjellet-siden" width="160" height="160" loading="lazy" />
               </div>
               <figcaption>Skann for å åpne siden på mobilen.</figcaption>
             </figure>
@@ -132,17 +150,17 @@
 
       <section class="steg" id="slik-jobber-vi" aria-labelledby="steg-tittel">
         <div class="ramme">
-          <h2 id="steg-tittel">Slik jobber vi</h2>
+          <h2 id="steg-tittel" data-reveal>Slik jobber vi</h2>
           <ol class="steg-liste">
-            <li>
+            <li data-reveal style="--d: 0">
               <h3>Vi blir kjent med bedriften</h3>
               <p>Et kort møte eller en e-post der vi går gjennom hva dere tilbyr, hvem kundene er og hva nettsiden skal få til. Dere får et konkret forslag til innhold og struktur.</p>
             </li>
-            <li>
+            <li data-reveal style="--d: 1">
               <h3>Vi designer og bygger</h3>
               <p>Vi lager designet og bygger siden fra bunnen av – ikke fra en ferdig mal. Underveis ser dere fremdriften og sier fra om det dere vil ha endret.</p>
             </li>
-            <li>
+            <li data-reveal style="--d: 2">
               <h3>Vi lanserer og følger opp</h3>
               <p>Siden testes på mobil, nettbrett og PC før den går live. Etter lansering hjelper vi med justeringer når dere trenger det.</p>
             </li>
@@ -151,10 +169,14 @@
       </section>
 
       <section class="kontakt" id="kontakt" aria-labelledby="kontakt-tittel">
-        <div class="ramme kontakt-indre">
+        <div class="ramme kontakt-indre" data-reveal>
           <h2 id="kontakt-tittel">Trenger nettsiden et løft – eller har dere ingen ennå?</h2>
           <p>Send oss noen linjer om bedriften og hva dere ser for dere. Det er helt uforpliktende, og vi svarer med et konkret forslag til neste steg.</p>
           <a class="epost" href="mailto:Ungplusswebdesignub@gmail.com">Ungplusswebdesignub@gmail.com</a>
+          <div class="kopier">
+            <button type="button" class="knapp knapp-sekundar knapp-liten" data-kopier="Ungplusswebdesignub@gmail.com">Kopier adressen</button>
+            <span class="kopier-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </section>
     </main>

@@ -13,7 +13,6 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Bruk aldri `git reset --hard` eller `git clean`. Bruk `git stash` for å legge bort endringer.
 - Hent endringer med `git pull --ff-only`. Aldri force-push.
 - `node_modules/`, `dist/`, `tests/shots/` og `.claude/settings.local.json` skal aldri i git.
-- Skjermbilder og QR fra Oscar legges i `public/furefjellet/` med navnene som brukes i `index.html`.
 
 ## Språk
 - All synlig tekst er på naturlig, konkret norsk – ingen AI-klisjeer eller svada («sømløs», «løft virksomheten til nye høyder»).
@@ -24,6 +23,19 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Farger og fonter står som CSS-variabler øverst i `src/style.css` – bruk dem, ikke nye hex-verdier.
 - Korall (`--korall`) kun til primær-CTA og få blikkfang. Tekst på korall er skifer.
 - Fonter: Plus Jakarta Sans (overskrifter), Inter (brødtekst), JetBrains Mono (små tekniske merkelapper).
+- Ingen AI-klisjédekor: ingen gnister/stjerner, glød- eller blur-blobs, pyntegradienter, ikoner som bare pynter, piller/badges over overskrifter eller pilsymboler etter knappetekst. Struktur (streker, nummer) brukes bare når innholdet faktisk er en rekkefølge.
+
+## Bevegelse og ytelse
+- Animer kun `transform` og `opacity` – aldri `width`, `height`, `top`/`left`, marginer eller farger. `npm.cmd test` sjekker alle `transition` og `@keyframes`.
+- Bruk tokenene `--kurve`, `--rask` (160 ms), `--middels` (320 ms) og `--rolig` (640 ms). Ingen sprett, ingen overshoot, ingen løkker.
+- Hero: CSS-klassen `.inn` med `--d` for rekkefølge. Scroll-reveal: `data-reveal` (og eventuelt `--d`). `main.ts` skjuler bare elementer som ligger under skjermkanten ved lasting, og viser dem én gang – innhold kan aldri bli sittende på `opacity: 0`.
+- `prefers-reduced-motion: reduce` skrur av alle animasjoner og overganger; alt vises umiddelbart.
+- `npm.cmd run shots` scroller gjennom siden og feiler hvis noe blir sittende usynlig, ved JS-feil eller horisontal scroll.
+
+## Furefjellet-bilder
+- Ligger i `public/assets/furefjellet/`: `01-hero-desktop.png`, `02-3d-utforsk.png`, `03-delomrade-panel.png`, `04-mobil-hero.png` og `qr-furefjellet.svg`.
+- `npm.cmd run bilder` tar skjermbilde 01–04 på nytt fra live-siden. Oscars egne filer med samme navn kan erstatte dem.
+- Mangler et skjermbilde, viser siden filnavnet i en plassholder. Mangler QR-koden, skjules QR-blokken.
 
 ## Team og kontakt
 - Teamet er Nathaniel, Oscar og Leonard. Omtal dem samlet – ikke dikt opp titler eller roller.
