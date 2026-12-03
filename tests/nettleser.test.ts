@@ -163,6 +163,8 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
   it('kopier-knappen kopierer adressen og gir beskjed', async () => {
     const side = await åpne({ permissions: ['clipboard-read', 'clipboard-write'] });
     await side.getByRole('button', { name: 'Kopier adressen' }).click();
+    // Kopieringen er asynkron – vent på beskjeden i stedet for å lese den med en gang.
+    await side.waitForFunction(() => document.querySelector('.kopier-status')?.textContent);
     expect(await side.textContent('.kopier-status')).toContain('Kopiert');
     expect(await side.evaluate(() => navigator.clipboard.readText())).toBe('Ungplusswebdesignub@gmail.com');
   });
