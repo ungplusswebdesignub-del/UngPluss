@@ -230,6 +230,8 @@ describe('3D', { timeout: 90_000 }, () => {
 
   it('laptop og telefon i 3D: tar over for de flate bildene, svarer på musen, bytter visning og står stille ellers', async () => {
     const side = await åpne({}, { webgl: true });
+    // De flate bildene er skjult fra start, så de ikke blinker før 3D-en kommer.
+    expect(await opasitet(side, '.nettleser')).toBe('0');
     await klar(side);
     await stille(side);
     const d = await data(side);

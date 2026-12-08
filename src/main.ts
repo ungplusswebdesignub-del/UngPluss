@@ -11,6 +11,10 @@ const prøve = document.createElement('canvas').getContext('webgl2');
 prøve?.getExtension('WEBGL_lose_context')?.loseContext();
 if (lerret && prøve) import('./helt3d').then((m) => m.start(lerret)).catch(() => lerret.remove());
 else lerret?.remove();
+// De flate bildene er skjult mens 3D-en laster (style.css). Er den ikke klar innen 5 s, kommer de tilbake.
+setTimeout(() => {
+  if (lerret?.isConnected && lerret.dataset.enheter !== 'klar') lerret.parentElement?.classList.add('vis-flate');
+}, 5000);
 
 // ---------- Visninger i heroen: Forside, 3D-modell og Delområde på PC og mobil ----------
 // Bytter de flate skjermbildene (med alt-tekst, så skjermlesere får med seg byttet). 3D-skjermene lytter på de samme knappene.

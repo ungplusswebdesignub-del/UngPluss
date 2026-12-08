@@ -453,7 +453,10 @@ a {
   overflow: hidden;
   aspect-ratio: 390 / 844;
 }
-/* Når 3D-enhetene er klare, tones de flate skjermbildene bort. De står igjen for skjermlesere og som reserve. */
+/* Så lenge 3D-lerretet finnes og enhetene ikke mangler, er de flate skjermbildene skjult fra første maling – ellers blinker de før 3D-en kommer.
+   De står igjen for skjermlesere og kommer tilbake som reserve (uten WebGL2, mangler en modell, tapt kontekst eller tidsavbrudd i main.ts). */
+.helt:not(.vis-flate):has(> canvas.helt-3d:not([data-enheter='mangler'])) .nettleser,
+.helt:not(.vis-flate):has(> canvas.helt-3d:not([data-enheter='mangler'])) .telefon,
 .helt.med-3d .nettleser,
 .helt.med-3d .telefon {
   opacity: 0;
