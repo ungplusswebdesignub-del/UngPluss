@@ -22,15 +22,29 @@ describe('innhold', () => {
     }
   });
 
-  it('lenker til Furefjellet, og alle bilder den viser finnes i public/', () => {
+  it('lenker til Furefjellet, og alle bilder den viser (også via visningsknappene) finnes i public/', () => {
     expect(html).toContain('href="https://ungplusswebdesignub-del.github.io/Furefjellet/"');
-    const bilder = [...html.matchAll(/src="(assets\/furefjellet\/[^"]+)"/g)].map((m) => m[1]);
+    const bilder = [...html.matchAll(/(?:src|data-pc|data-mobil)="(assets\/furefjellet\/[^"]+)"/g)].map((m) => m[1]);
     expect(new Set(bilder)).toEqual(
-      new Set(['01-hero-desktop.png', '02-3d-utforsk.png', '03-delomrade-panel.png', '04-mobil-hero.png', 'qr-furefjellet.svg'].map((f) => `assets/furefjellet/${f}`)),
+      new Set(
+        ['01-hero-desktop.png', '02-3d-utforsk.png', '03-delomrade-panel.png', '04-mobil-hero.png', '05-mobil-3d.png', '06-mobil-delomrade.png', 'qr-furefjellet.svg'].map(
+          (f) => `assets/furefjellet/${f}`,
+        ),
+      ),
     );
-    // QR-koden er valgfri: main.ts skjuler QR-blokken til filen er lagt inn.
+    // QR-koden er valgfri: byggesteget fjerner QR-blokken til filen er lagt inn.
     for (const bilde of bilder.filter((b) => !b.includes('qr-'))) {
       expect(existsSync(`public/${bilde}`), `mangler public/${bilde}`).toBe(true);
+    }
+  });
+
+  it('3D-modellene er gyldige GLB-filer og holder seg innenfor størrelsesbudsjettet', () => {
+    for (const [fil, maksKB] of [['laptop.glb', 350], ['telefon.glb', 100], ['laptop-taster.png', 100]] as const) {
+      const sti = `public/assets/3d/${fil}`;
+      expect(existsSync(sti), `mangler ${sti} – kjør npm.cmd run modeller`).toBe(true);
+      const innhold = readFileSync(sti);
+      if (fil.endsWith('.glb')) expect(innhold.subarray(0, 4).toString()).toBe('glTF');
+      expect(innhold.length / 1024, `${fil} er for stor`).toBeLessThan(maksKB);
     }
   });
 
@@ -46,6 +60,12 @@ describe('innhold', () => {
 
     const qrSomPng = manglendeBilder(html, (f) => f !== 'qr-furefjellet.svg');
     expect(qrSomPng).toContain('src="assets/furefjellet/qr-furefjellet.png"');
+  });
+
+  it('bruker ingen oransje – handlingsfargen er petrol, markeringer på mørk bunn er turkis', () => {
+    const kilder = [css, html, readFileSync('public/favicon.svg', 'utf8'), readFileSync('src/terreng.ts', 'utf8'), readFileSync('src/enheter.ts', 'utf8')];
+    for (const kilde of kilder) expect(kilde).not.toMatch(/korall|#ff6b35/i);
+    expect(css).toMatch(/\.knapp-primar\s*\{[^}]*background:\s*var\(--petrol\)/);
   });
 
   it('nevner hele teamet', () => {
@@ -77,13 +97,9 @@ describe('bevegelse', () => {
     expect(egenskaper.filter((e) => !tillatt.has(e))).toEqual([]);
   });
 
-  it('skrur av all bevegelse ved prefers-reduced-motion', () => {
-    const blokk = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(blokk).toMatch(/animation:\s*none !important/);
-    expect(blokk).toMatch(/transition:\s*none !important/);
-    expect(blokk).toMatch(/\[data-reveal\]\.vent\s*\{\s*opacity:\s*1/);
-    // Unntakene ved redusert bevegelse får bare tone (opacity), aldri bevegelse.
-    const unntak = [...blokk.matchAll(/animation:\s*([\w-]+)[^;]*!important/g)].map((m) => m[1]);
-    expect(unntak.filter((navn) => navn !== 'none' && navn !== 'tone')).toEqual([]);
+  it('animasjonene er alltid på – ingen bryter eller systeminnstilling skrur dem av', () => {
+    expect(css).not.toContain('prefers-reduced-motion');
+    expect(css).not.toMatch(/(animation|transition):\s*none !important/);
+    expect(html).not.toContain('bevegelse-bryter');
   });
 });

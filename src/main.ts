@@ -1,10 +1,35 @@
 import './style.css';
 
 const rot = document.documentElement;
-// Klassen «rolig» eller «full» settes av et lite skript i <head> før første maling.
-const erRolig = () => rot.classList.contains('rolig');
 
 // Manglende bilder håndteres ved bygg (vite.config.ts), så siden viser aldri ødelagte bildeikoner.
+
+// ---------- Heroen i 3D: kote-terreng, laptop og telefon (Three.js) ----------
+// Lastes som egen fil etter første maling. Uten WebGL2 fjernes lerretet, og de flate skjermbildene står som før.
+const lerret = document.querySelector<HTMLCanvasElement>('canvas.helt-3d');
+const prøve = document.createElement('canvas').getContext('webgl2');
+prøve?.getExtension('WEBGL_lose_context')?.loseContext();
+if (lerret && prøve) import('./helt3d').then((m) => m.start(lerret)).catch(() => lerret.remove());
+else lerret?.remove();
+
+// ---------- Visninger i heroen: Forside, 3D-modell og Delområde på PC og mobil ----------
+// Bytter de flate skjermbildene (med alt-tekst, så skjermlesere får med seg byttet). 3D-skjermene lytter på de samme knappene.
+const visninger = [...document.querySelectorAll<HTMLButtonElement>('.visninger button')];
+const byttBilde = (img: HTMLImageElement | null, src?: string, alt?: string) => {
+  if (!img || !src) return;
+  img.src = src;
+  img.alt = alt ?? '';
+  img.classList.remove('bytter');
+  void img.offsetWidth; // start toningen på nytt
+  img.classList.add('bytter');
+};
+for (const knapp of visninger) {
+  knapp.addEventListener('click', () => {
+    for (const k of visninger) k.setAttribute('aria-pressed', String(k === knapp));
+    byttBilde(document.querySelector('.nettleser img'), knapp.dataset.pc, knapp.dataset.pcAlt);
+    byttBilde(document.querySelector('.telefon img'), knapp.dataset.mobil, knapp.dataset.mobilAlt);
+  });
+}
 
 // ---------- Scroll-reveal ----------
 // Bare elementer som ligger under skjermkanten ved lasting skjules, og de vises én gang.
@@ -12,7 +37,7 @@ const erRolig = () => rot.classList.contains('rolig');
 // og svarer ikke IntersectionObserver innen 1,5 s, vises alt.
 const reveal = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
 const vis = (el: Element) => el.classList.remove('vent');
-if (!erRolig() && 'IntersectionObserver' in window) {
+if ('IntersectionObserver' in window) {
   let harSvart = false;
   const observer = new IntersectionObserver(
     (oppføringer) => {
@@ -36,13 +61,16 @@ if (!erRolig() && 'IntersectionObserver' in window) {
   addEventListener('beforeprint', () => reveal.forEach(vis));
 }
 
-// ---------- Fremdriftslinje ----------
+// ---------- Fremdriftslinje og dybde i toppbildet ----------
 const fremdrift = document.querySelector<HTMLElement>('.fremdrift');
+const telefon = document.querySelector<HTMLElement>('.telefon');
 let rammeBestilt = false;
 const oppdaterFremdrift = () => {
   rammeBestilt = false;
   const maks = rot.scrollHeight - innerHeight;
   fremdrift?.style.setProperty('--p', String(maks > 0 ? Math.min(1, scrollY / maks) : 0));
+  // Settes på selve telefonen, ikke på <html>, så bare den beregnes på nytt.
+  telefon?.style.setProperty('--rull', String(Math.min(scrollY, innerHeight)));
 };
 const bestillFremdrift = () => {
   if (rammeBestilt) return;
@@ -88,6 +116,30 @@ for (const fane of faner) {
     e.preventDefault();
     velg(faner[(neste + faner.length) % faner.length], true);
   });
+}
+
+// ---------- 3D-tilt: skjermbildene vipper rolig mot musen (bare med mus, ikke berøring) ----------
+// main.ts setter bare --rx/--ry; selve vippingen og utjevningen er CSS (transform + transition).
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const tilt = [
+    ['.helt', '.helt-bilde', 5],
+    ['.galleri-scene', '.galleri-scene', 3],
+  ] as const;
+  for (const [flateValg, målValg, grader] of tilt) {
+    const flate = document.querySelector<HTMLElement>(flateValg);
+    const mål = document.querySelector<HTMLElement>(målValg);
+    if (!flate || !mål) continue;
+    flate.addEventListener('pointermove', (e) => {
+      if (flate.classList.contains('med-3d')) return; // 3D-enhetene har tatt over i heroen
+      const r = flate.getBoundingClientRect();
+      mål.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) * 2 - 1) * grader}deg`);
+      mål.style.setProperty('--rx', `${(1 - ((e.clientY - r.top) / r.height) * 2) * grader}deg`);
+    });
+    flate.addEventListener('pointerleave', () => {
+      mål.style.setProperty('--rx', '0deg');
+      mål.style.setProperty('--ry', '0deg');
+    });
+  }
 }
 
 // ---------- Forstørret skjermbilde ----------
@@ -138,25 +190,4 @@ skjema?.addEventListener('submit', (e) => {
   const tekst = `Hei UngPluss!\n\n${melding}\n\nHilsen\n${navn}${bedrift ? `, ${bedrift}` : ''}`;
   window.open(`mailto:Ungplusswebdesignub@gmail.com?subject=${encodeURIComponent(emne)}&body=${encodeURIComponent(tekst)}`, '_self');
   meld(skjema.querySelector('.skjema-status'), 'E-posten er klar i e-postprogrammet ditt. Åpnet det seg ikke? Bruk «Kopier adressen» og send selv.');
-});
-
-// ---------- Bryter for animasjoner (lagres, og vinner over systeminnstillingen) ----------
-const bryter = document.querySelector<HTMLButtonElement>('[data-bevegelse-bryter]');
-const visBryter = () => {
-  if (!bryter) return;
-  bryter.setAttribute('aria-pressed', String(!erRolig()));
-  bryter.querySelector('.bryter-tilstand')!.textContent = erRolig() ? 'av' : 'på';
-};
-visBryter();
-bryter?.addEventListener('click', () => {
-  const rolig = !erRolig();
-  rot.classList.toggle('rolig', rolig);
-  rot.classList.toggle('full', !rolig);
-  if (rolig) reveal.forEach(vis);
-  try {
-    localStorage.setItem('bevegelse', rolig ? 'av' : 'på');
-  } catch {
-    // Privat modus uten lagring: valget gjelder bare denne sidevisningen.
-  }
-  visBryter();
 });

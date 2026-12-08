@@ -1,5 +1,5 @@
 // Nettlesertester: kjører siden i ekte Chromium (Playwright) mot Vites utviklingsserver
-// og sjekker at bevegelse, scroll-reveal, interaksjoner og redusert bevegelse faktisk virker.
+// og sjekker at bevegelse, scroll-reveal og interaksjoner faktisk virker.
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,7 +13,8 @@ beforeAll(async () => {
   server = await createServer({ server: { port: 5190, hmr: false }, logLevel: 'silent' });
   await server.listen();
   url = server.resolvedUrls!.local[0];
-  browser = await chromium.launch();
+  // Tillat programvare-WebGL (SwiftShader) der det ikke finnes skjermkort, som på GitHub, så 3D-terrenget kan testes.
+  browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 }, 60_000);
 
 afterAll(async () => {
@@ -21,9 +22,18 @@ afterAll(async () => {
   await server?.close();
 });
 
-async function åpne(valg: BrowserContextOptions = {}, lagretValg?: 'av' | 'på'): Promise<Page> {
+// Uten WebGL2 dropper siden 3D-terrenget. Det er standard her, så testene som ikke gjelder 3D slipper
+// den trege programvare-WebGL-en; bare 3D-testene åpner siden med { webgl: true }.
+const utenWebGL2 = () => {
+  const vanlig = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+    return type === 'webgl2' ? null : (vanlig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+  } as typeof vanlig;
+};
+
+async function åpne(valg: BrowserContextOptions = {}, { webgl = false } = {}): Promise<Page> {
   const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...valg });
-  if (lagretValg) await kontekst.addInitScript((v) => localStorage.setItem('bevegelse', v), lagretValg);
+  if (!webgl) await kontekst.addInitScript(utenWebGL2);
   const side = await kontekst.newPage();
   side.on('console', (m) => m.type() === 'error' && feil.push(m.text()));
   side.on('pageerror', (e) => feil.push(e.message));
@@ -31,7 +41,6 @@ async function åpne(valg: BrowserContextOptions = {}, lagretValg?: 'av' | 'på'
   return side;
 }
 
-const klasser = (side: Page) => side.evaluate(() => document.documentElement.className);
 const antallVent = (side: Page) => side.evaluate(() => document.querySelectorAll('.vent').length);
 const animasjon = (side: Page, selektor: string) => side.$eval(selektor, (el) => getComputedStyle(el).animationName);
 // transform: matrix(a, b, c, d, tx, ty) → [a, tx]
@@ -44,7 +53,6 @@ const matrise = (side: Page, selektor: string) =>
 describe('full bevegelse', { timeout: 30_000 }, () => {
   it('innlasting: meny, overskrift ord for ord, bilde og knapper glir inn og er ferdige innen ett sekund', async () => {
     const side = await åpne();
-    expect(await klasser(side)).toContain('full');
     const tider = await side.evaluate(() => {
       const ms = (v: string) => Math.max(...v.split(',').map((d) => (d.trim().endsWith('ms') ? parseFloat(d) : parseFloat(d) * 1000)));
       return [...document.querySelectorAll('.inn, .inn-ned, .ord-inn span')].map((el) => {
@@ -100,6 +108,24 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
     expect((await matrise(side, '.fremdrift')).skala).toBeCloseTo(1, 2);
   });
 
+  it('dybde: telefonen i toppbildet glir opp foran PC-bildet når du ruller', async () => {
+    const side = await åpne();
+    const telefonY = () => side.$eval('.telefon', (el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+    expect(await telefonY()).toBe(0);
+    await side.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+    // Telefonen glir på plass med en kort overgang.
+    await side.waitForFunction(() => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.telefon')!).transform).m42 + 40) < 0.5);
+  });
+
+  it('«Slik jobber vi»: streken over steget tegnes først når steget kommer til syne', async () => {
+    const side = await åpne();
+    const strekEr = (skala: number) =>
+      side.waitForFunction((s) => new DOMMatrix(getComputedStyle(document.querySelector('.steg-liste li')!, '::after').transform).a === s, skala);
+    await strekEr(0); // under skjermkanten: ingen strek ennå
+    await side.locator('.steg-liste li').first().scrollIntoViewIfNeeded();
+    await strekEr(1);
+  });
+
   it('bildeveksleren: klikk og piltaster bytter bilde fra riktig side, og streken følger fanen', async () => {
     const side = await åpne();
     const forside = side.getByRole('tab', { name: 'Forside' });
@@ -136,6 +162,17 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
     expect((await knapp.evaluate((el) => getComputedStyle(el).transform))).not.toBe('none');
   });
 
+  it('de sosiale kanalene får en understrek som tegnes ved hover', async () => {
+    const side = await åpne();
+    const lenke = side.getByRole('link', { name: 'Instagram' });
+    const understrek = () => lenke.evaluate((el) => new DOMMatrix(getComputedStyle(el, '::after').transform).a);
+    await lenke.scrollIntoViewIfNeeded();
+    expect(await understrek()).toBe(0);
+    await lenke.hover();
+    await side.waitForTimeout(450);
+    expect(await understrek()).toBe(1);
+  });
+
   it('kontaktskjemaet krever melding og fyller ut e-posten med det som er skrevet', async () => {
     const side = await åpne();
     await side.evaluate(() => {
@@ -170,34 +207,162 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
   });
 });
 
-describe('redusert bevegelse', { timeout: 30_000 }, () => {
-  it('systeminnstillingen gir umiddelbar visning uten bevegelse', async () => {
-    const side = await åpne({ reducedMotion: 'reduce' });
-    expect(await klasser(side)).toContain('rolig');
-    expect(await antallVent(side)).toBe(0);
-    expect(await animasjon(side, '.ord-inn span')).toBe('none');
-    expect(await animasjon(side, '.inn')).toBe('none');
-    await side.getByRole('tab', { name: 'Mobil' }).click();
-    expect(await animasjon(side, '#vis-mobil')).toBe('tone'); // kun en kort toning som tilbakemelding
+describe('3D', { timeout: 90_000 }, () => {
+  const LERRET = 'canvas.helt-3d';
+  const VENT = { timeout: 60_000 }; // programvare-WebGL er tregt
+  const data = (side: Page) => side.$eval(LERRET, (el) => ({ ...(el as HTMLCanvasElement).dataset }));
+  const bilder = async (side: Page) => Number((await data(side)).bilder);
+  // Klart når terrenget er tegnet og enhetene er lastet – eller mangler.
+  const klar = (side: Page) =>
+    side.waitForFunction(
+      () => {
+        const l = document.querySelector('canvas.helt-3d') as HTMLCanvasElement | null;
+        return !!l?.classList.contains('klar') && ['klar', 'mangler'].includes(l.dataset.enheter ?? '');
+      },
+      null,
+      VENT,
+    );
+  // Scenen setter data-tegner mens den tegner, og fjerner det når alt står stille.
+  const stille = (side: Page) => side.waitForFunction(() => !document.querySelector('canvas.helt-3d')?.hasAttribute('data-tegner'), null, VENT);
+  const flereBilder = (side: Page, enn: number) =>
+    side.waitForFunction((n) => Number((document.querySelector('canvas.helt-3d') as HTMLCanvasElement).dataset.bilder) > n, enn, VENT);
+  const opasitet = (side: Page, valg: string) => side.$eval(valg, (el) => getComputedStyle(el).opacity);
+
+  it('laptop og telefon i 3D: tar over for de flate bildene, svarer på musen, bytter visning og står stille ellers', async () => {
+    const side = await åpne({}, { webgl: true });
+    await klar(side);
+    await stille(side);
+    const d = await data(side);
+    expect(d.enheter).toBe('klar');
+    expect(d.skjermer).toBe('01-hero-desktop.png 04-mobil-hero.png');
+    expect(await side.$eval('.helt', (el) => el.classList.contains('med-3d'))).toBe(true);
+    await side.waitForFunction(() => getComputedStyle(document.querySelector('.nettleser')!).opacity === '0');
+
+    // Målbart: få tegnekall og teksturer, og aldri mer enn 2× pikseltetthet.
+    const ytelse = Object.fromEntries(d.ytelse!.split(' ').map((del) => [del.split(':')[0], Number(del.split(':')[1])]));
+    expect(ytelse.kall).toBeLessThanOrEqual(16);
+    expect(ytelse.teksturer).toBeLessThanOrEqual(8);
+    expect(ytelse.trekanter).toBeLessThan(100_000);
+    expect(await side.$eval(LERRET, (el) => (el as HTMLCanvasElement).width <= el.clientWidth * 2)).toBe(true);
+
+    const lerret = side.locator(LERRET);
+    const før = await bilder(side);
+    const bildeFør = await lerret.screenshot();
+    await side.waitForTimeout(600);
+    expect(await bilder(side)).toBe(før); // ingen evig tegneløkke
+    await side.mouse.move(1000, 650, { steps: 6 });
+    await flereBilder(side, før);
+    await stille(side);
+    expect((await lerret.screenshot()).equals(bildeFør)).toBe(false); // kameraet og den merkede koten har flyttet seg
+
+    // Visningsknappene bytter skjermbildet på begge enhetene – og i de flate bildene, så skjermlesere får det med seg.
+    await side.getByRole('button', { name: 'Delområde' }).click();
+    await side.waitForFunction(
+      () => (document.querySelector('canvas.helt-3d') as HTMLCanvasElement).dataset.skjermer === '03-delomrade-panel.png 06-mobil-delomrade.png',
+      null,
+      VENT,
+    );
+    expect(await side.$eval('.nettleser img', (i) => i.getAttribute('src'))).toBe('assets/furefjellet/03-delomrade-panel.png');
+    await stille(side);
+
+    // Skjult fane: ingenting tegnes, selv om musen flytter seg. Tilbake i fanen tegnes det igjen.
+    const skjult = (verdi: boolean) =>
+      side.evaluate((v) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => v });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, verdi);
+    await skjult(true);
+    const iSkjul = await bilder(side);
+    await side.mouse.move(700, 300, { steps: 4 });
+    await side.waitForTimeout(400);
+    expect(await bilder(side)).toBe(iSkjul);
+    expect(await side.$eval(LERRET, (el) => el.hasAttribute('data-tegner'))).toBe(false);
+    await skjult(false);
+    await flereBilder(side, iSkjul);
+    await stille(side);
+
+    // Rullet forbi heroen: ingenting tegnes.
+    await side.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await side.waitForTimeout(300);
+    await stille(side);
+    const nede = await bilder(side);
+    await side.evaluate(() => scrollBy({ top: -200, behavior: 'instant' }));
+    await side.waitForTimeout(400);
+    expect(await bilder(side)).toBe(nede);
   });
 
-  it('bryteren i bunnteksten slår animasjoner på, og valget huskes', async () => {
-    const side = await åpne({ reducedMotion: 'reduce' });
-    const bryter = side.getByRole('button', { name: 'Animasjoner' });
-    expect(await bryter.getAttribute('aria-pressed')).toBe('false');
-    await bryter.click();
-    expect(await klasser(side)).toContain('full');
-    expect(await bryter.getAttribute('aria-pressed')).toBe('true');
-    await side.reload({ waitUntil: 'networkidle' });
-    expect(await klasser(side)).toContain('full');
-    expect(await animasjon(side, '.ord-inn span')).toBe('ord');
+  it('mangler en 3D-modell, står de flate skjermbildene igjen og terrenget virker som før', async () => {
+    const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await kontekst.route('**/laptop.glb', (r) => r.fulfill({ status: 404, body: '' }));
+    const side = await kontekst.newPage();
+    const jsFeil: string[] = [];
+    side.on('pageerror', (e) => jsFeil.push(e.message));
+    await side.goto(url, { waitUntil: 'networkidle' });
+    await klar(side);
+    expect((await data(side)).enheter).toBe('mangler');
+    expect(await side.$eval('.helt', (el) => el.classList.contains('med-3d'))).toBe(false);
+    expect(await opasitet(side, '.nettleser')).toBe('1');
+    expect(jsFeil).toEqual([]); // nettleseren melder 404 i konsollen, men det blir ingen JS-feil
   });
 
-  it('et lagret «av» vinner over vanlig systeminnstilling', async () => {
-    const side = await åpne({}, 'av');
-    expect(await klasser(side)).toContain('rolig');
-    expect(await antallVent(side)).toBe(0);
+  it('går WebGL-konteksten tapt, frigjøres alt på skjermkortet og de flate bildene kommer tilbake', async () => {
+    const side = await åpne({}, { webgl: true });
+    await klar(side);
+    await stille(side);
+    const lerret = (await side.$(LERRET))!;
+    await lerret.evaluate((el) => (el as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+    await side.waitForFunction(() => !document.querySelector('canvas.helt-3d'));
+    // Alt vårt er frigjort. Den ene teksturen som kan stå igjen er Three.js sin egen delte 16×16-tabell for
+    // metall og glans (DFG_LUT, ca. 1 kB), som biblioteket eier og som forsvinner med WebGL-konteksten.
+    expect(await lerret.evaluate((el) => (el as HTMLCanvasElement).dataset.minne)).toMatch(/^geometrier:0 teksturer:[01]$/);
+    expect(await side.$eval('.helt', (el) => el.classList.contains('med-3d'))).toBe(false);
+    await side.waitForFunction(() => getComputedStyle(document.querySelector('.nettleser')!).opacity === '1');
   });
+
+  it('uten WebGL2 fjernes lerretet, og visningsknappene bytter de flate skjermbildene', async () => {
+    const side = await åpne();
+    expect(await side.locator(LERRET).count()).toBe(0);
+    expect(await opasitet(side, '.nettleser')).toBe('1');
+    const knapp = side.getByRole('button', { name: '3D-modell' });
+    await knapp.click();
+    expect(await knapp.getAttribute('aria-pressed')).toBe('true');
+    expect(await side.getByRole('button', { name: 'Forside' }).getAttribute('aria-pressed')).toBe('false');
+    expect(await side.$eval('.nettleser img', (i: HTMLImageElement) => [i.getAttribute('src'), i.alt])).toEqual([
+      'assets/furefjellet/02-3d-utforsk.png',
+      '3D-terrengmodellen av planområdet med fjorden, veiene og de planlagte husene',
+    ]);
+    expect(await side.$eval('.telefon img', (i) => i.getAttribute('src'))).toBe('assets/furefjellet/05-mobil-3d.png');
+  });
+
+  it('3D-tilt: bildene vipper mot musen, og telefonen ligger foran PC-bildet', async () => {
+    const side = await åpne();
+    await side.mouse.move(1200, 150, { steps: 4 });
+    await side.waitForTimeout(500);
+    expect(await side.$eval('.nettleser', (el) => getComputedStyle(el).transform)).toMatch(/^matrix3d/);
+    expect(await side.$eval('.telefon', (el) => new DOMMatrix(getComputedStyle(el).transform).m43)).toBeGreaterThan(40);
+
+    const skjerm = side.locator('#vis-3d .skjerm');
+    await skjerm.scrollIntoViewIfNeeded();
+    const boks = (await skjerm.boundingBox())!;
+    await side.mouse.move(boks.x + boks.width * 0.9, boks.y + boks.height * 0.15, { steps: 4 });
+    await side.waitForTimeout(500);
+    expect(await skjerm.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^matrix3d/);
+  });
+
+  it('på berøringsskjerm vipper ingenting med fingeren', async () => {
+    const side = await åpne({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await side.locator('.helt').tap({ position: { x: 200, y: 300 } });
+    await side.waitForTimeout(400);
+    expect(await side.$eval('.nettleser', (el) => getComputedStyle(el).transform)).not.toMatch(/^matrix3d/);
+  });
+});
+
+it('animasjonene er på også når Windows har «Animasjonseffekter» av', { timeout: 30_000 }, async () => {
+  const side = await åpne({ reducedMotion: 'reduce' });
+  expect(await animasjon(side, '.ord-inn span')).toBe('ord');
+  expect(await antallVent(side)).toBeGreaterThan(5);
+  await side.getByRole('tab', { name: 'Mobil' }).click();
+  expect(await animasjon(side, '#vis-mobil')).toBe('bytt-fram');
 });
 
 describe('mobil', { timeout: 30_000 }, () => {

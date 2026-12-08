@@ -4,8 +4,8 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 
 ## Windows og kommandoer
 - Vi er på Windows: bruk alltid `npm.cmd`, aldri `npm`.
-- `npm.cmd run dev` – utviklingsserver · `npm.cmd run build` – bygg · `npm.cmd test` – innholds- og nettlesertester (Playwright/Chromium, ca. 30 s)
-- `npm.cmd run shots` – skjermbilder i tre bredder til `tests/shots/` (bygg først) · `npm.cmd run bilder` – nye Furefjellet-skjermbilder
+- `npm.cmd run dev` – utviklingsserver · `npm.cmd run build` – bygg · `npm.cmd test` – innholds- og nettlesertester (Playwright/Chromium, ca. 50 s)
+- `npm.cmd run shots` – skjermbilder i tre bredder til `tests/shots/` (bygg først) · `npm.cmd run bilder` – nye Furefjellet-skjermbilder · `npm.cmd run modeller -- "<telefon-mappe>" "<laptop-mappe>"` – nye GLB-filer fra FBX
 - `/synk` henter siste endringer fra GitHub. `/publiser [melding]` bygger, tester, committer og pusher til `main`.
 - Push til `main` publiserer automatisk til GitHub Pages (`.github/workflows/deploy.yml`, som også kjører testene).
 
@@ -23,22 +23,35 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 
 ## Farger og uttrykk
 - Farger og fonter står som CSS-variabler øverst i `src/style.css` – bruk dem, ikke nye hex-verdier.
-- Skifer og hvit bærer siden, turkis er merkevarefargen, korall (`--korall`) kun til primær-CTA og få blikkfang. Tekst på korall er skifer.
+- Skifer og hvit bærer siden, turkis er merkevarefargen (logoen, tellekotene, markeringer på mørk bunn). Petrol (`--petrol`, dyp blågrønn) er handlingsfargen: primærknapper og markeringer på lys bunn, med hvit tekst. Ingen oransje eller korall.
 - Ingen AI-klisjédekor: ingen gnister/stjerner, glød- eller blur-blobs, pyntegradienter, ikoner som bare pynter, piller/badges over overskrifter eller pilsymboler etter knappetekst. Struktur (streker, nummer) brukes bare når innholdet faktisk er en rekkefølge.
 
 ## Bevegelse og ytelse
-- Animer kun `transform` og `opacity` – aldri `width`, `height`, `top`/`left`, marginer eller farger. `npm.cmd test` sjekker alle `transition` og `@keyframes`.
+- CSS først: all bevegelse er `@keyframes` og `transition` i `src/style.css`. `main.ts` beveger ingenting selv – det setter bare klasser og CSS-variabler (`.vent`, `--p`, `--rull`, `--x`/`--w`, `--rx`/`--ry`, `data-retning`), og scroll-arbeid samles i én `requestAnimationFrame`. Eneste unntak er 3D-heroen i WebGL (se 3D).
+- Animer kun `transform` og `opacity` – aldri `width`, `height`, `top`/`left`, marginer, padding eller farger. `npm.cmd test` sjekker alle `transition` og `@keyframes` (hold `calc(..., ...)` ute av `transition`-kortformen, bruk `transition-delay`).
 - Tokener: `--kurve` (rask ut, uten overshoot), `--rask` 160 ms, `--middels` 320 ms, `--rolig` 640 ms. Ingen sprett, ingen løkker.
 - Innlasting (ren CSS, starter ved første maling, ferdig innen 1 s – testet): `.inn-ned` på menyen, `.ord-inn` ord for ord på h1, `.inn` med `--d` for rekkefølge.
 - Scroll-reveal: `data-reveal` (+ `--d`). `main.ts` skjuler bare det som ligger under skjermkanten ved lasting og viser det én gang. Sikringer: passerte elementer vises straks, `beforeprint` viser alt, og svarer ikke IntersectionObserver innen 1,5 s, vises alt.
-- Fremdriftslinjen `.fremdrift` under menyen følger rullingen via `--p` (0–1).
-- Bildeveksleren: korall strek (`.galleri-strek`) glir til valgt fane, nytt bilde glir inn fra siden du blar mot (`data-retning`). Skjermbildene åpnes forstørret i `<dialog class="lysboks">`.
-- Redusert bevegelse: skriptet i `<head>` setter `html.rolig` (systeminnstilling, eller bryteren «Animasjoner» i bunnteksten, lagret i `localStorage`) før første maling. Da flytter ingenting seg; eneste unntak er korte toninger (kun `opacity`) som tilbakemelding på klikk. Bryteren kan også slå animasjoner på for den som vil.
-- Windows med «Animasjonseffekter» av gir redusert bevegelse. Bruk bryteren i bunnteksten for å se full bevegelse når du tester.
+- Rulling: fremdriftslinjen `.fremdrift` under menyen følger `--p` (0–1), og telefonen i toppbildet glir opp foran PC-bildet via `--rull` (maks 10 % av skjermhøyden).
+- Streken over hvert steg i «Slik jobber vi» tegnes fra venstre når steget kommer til syne – stegene er en rekkefølge, så strukturen betyr noe.
+- Understrek som tegnes fra venstre (`scaleX`) på menyen og de sosiale kanalene. Knapper løfter seg 2 px ved hover og trykkes inn ved klikk.
+- Bildeveksleren: turkis strek (`.galleri-strek`) glir til valgt fane, nytt bilde glir inn fra siden du blar mot (`data-retning`). Skjermbildene åpnes forstørret i `<dialog class="lysboks">`.
+- Redusert bevegelse: animasjonene og 3D-en er alltid på – ingen bryter, og `prefers-reduced-motion` (f.eks. Windows med «Animasjonseffekter» av) skrur dem ikke av. Derfor holdes bevegelsen kort og rolig: under 1 s, små forflytninger, ingen løkker, og innhold blir aldri sittende skjult eller hoppe i layouten. `npm.cmd test` sjekker at ingenting skrur dem av.
+
+## 3D
+- Heroen (`src/helt3d.ts`, Three.js, lastes med dynamisk import etter første maling – egen fil, ca. 160 kB gzip): laptop og telefon (`src/enheter.ts`) står på et flatt platå i kote-terrenget (`src/terreng.ts`). Laptopen åpner seg og skjermen våkner når den kommer inn, telefonen snur seg mot deg. Kameraet tilpasses så enhetene fyller plassen til de flate skjermbildene (over bildeteksten). De flate bildene tones da bort, men står igjen for skjermlesere og som reserve.
+- Terrenget: høydekurver med tellekote i turkis hver femte, én petrol kote som følger musen (bare i skråninger) eller klatrer når du ruller. Viskes ut i shaderen fra kanten av tekstkolonnen, så enhetene ikke tones bort.
+- Modellene: `public/assets/3d/laptop.glb`, `telefon.glb` og tastaturmasken `laptop-taster.png`, laget fra FBX-filene i zip-ene med `npm.cmd run modeller`. Skriptet lagrer bare form, deler (kropp, lokk, ramme, skjerm, knapp, linse …) og skjermflater med egne 0–1-UV-er – ingen farger. Budsjett (testet): laptop < 350 kB, telefon < 100 kB.
+- Farger fra CSS-variablene: mørk skifer-aluminium på lokk og telefon, tastaturet fargelegges fra masken (mørkere taster, tegn i `--lys-dempet`), blank nesten svart glassramme, turkis kameraøy og sideknapper på telefonen. Skjermene lyser selv og tonekartlegges ikke (riktige farger). `NeutralToneMapping` og miljølys fra `RoomEnvironment` – ikke utvasket, ikke overeksponert.
+- Skjermbildene: laptopen viser 01–03, telefonen 04–06, beskåret som «cover» med toppen av siden synlig. Visningsknappene «Forside», «3D-modell» og «Delområde» under bildene bytter begge skjermene (dempes, byttes, skrus opp – telefonen litt etter) og de flate bildene med alt-tekst. Bildet lastes allerede når du peker på knappen.
+- JS-ytelse: maks 2× pikseltetthet (1,5× på berøringsskjerm). Tegner bare når noe endrer seg, og bare når heroen er synlig og fanen er åpen (`data-tegner` står på mens det tegner). Ingen nye objekter i tegneløkken (tall og ferdige vektorer, musetreffet regnes ut langs strålen). Sju materialer til ti deler, én felles skyggeflate, hvert skjermbilde lastes én gang og lastes opp før byttet. `data-ytelse` viser tegnekall, trekanter, geometrier og teksturer (testet: ≤ 16 kall, ≤ 8 teksturer).
+- Reserve og opprydding: uten WebGL2 fjernes lerretet. Mangler en modell eller et startbilde, står de flate bildene igjen (`data-enheter="mangler"`). Går WebGL-konteksten tapt, frigjøres alt med `dispose()` (`data-minne`) og de flate bildene kommer tilbake. Testene kjører uten WebGL som standard; 3D-testene åpner siden med `{ webgl: true }`.
+- CSS-3D-tilten (`--rx`/`--ry`, bare mus, maks 5°) gjelder de flate bildene når 3D ikke er i bruk, og bildeveksleren lenger ned (3°).
+- Lisens: zip-filene med modellene hadde ingen lisensfil. Avklar hvor de kommer fra og hva lisensen krever (kreditering? kommersiell bruk?) før siden publiseres med dem.
 
 ## Furefjellet-bilder
-- Ligger i `public/assets/furefjellet/`: `01-hero-desktop.png`, `02-3d-utforsk.png`, `03-delomrade-panel.png`, `04-mobil-hero.png` og `qr-furefjellet.svg` (eller `.png`).
-- `npm.cmd run bilder` tar 01–04 på nytt fra live-siden. Oscars egne filer med samme navn kan erstatte dem.
+- Ligger i `public/assets/furefjellet/`: `01-hero-desktop.png`, `02-3d-utforsk.png`, `03-delomrade-panel.png` (PC), `04-mobil-hero.png`, `05-mobil-3d.png`, `06-mobil-delomrade.png` (mobil) og `qr-furefjellet.svg` (eller `.png`).
+- `npm.cmd run bilder` tar 01–06 på nytt fra live-siden. Oscars egne filer med samme navn kan erstatte dem.
 - Ved bygg (`manglendeBilder` i `vite.config.ts`): et skjermbilde som mangler blir en plassholder med filnavnet, og QR-blokken tas bort til en QR-fil finnes – ingen ødelagte bildeikoner, ingen 404.
 - Når Furefjellet er endelig godkjent, skal Furefjellet-siden få en diskret «Utviklet av UngPluss»-lenke i bunnteksten som peker hit. Det gjøres i Furefjellet-repoet.
 

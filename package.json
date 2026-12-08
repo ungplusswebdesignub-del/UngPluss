@@ -9,13 +9,18 @@
     "preview": "vite preview",
     "test": "vitest run",
     "shots": "node tests/shots.mjs",
-    "bilder": "node scripts/furefjellet-bilder.mjs"
+    "bilder": "node scripts/furefjellet-bilder.mjs",
+    "modeller": "node scripts/3d-modeller.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
     "playwright": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }

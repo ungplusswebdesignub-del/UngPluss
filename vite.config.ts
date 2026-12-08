@@ -17,4 +17,9 @@ export function manglendeBilder(html: string, finnes = (fil: string) => existsSy
 const bildePlugin: Plugin = { name: 'manglende-bilder', transformIndexHtml: (html) => manglendeBilder(html) };
 
 // base må matche reponavnet: siden ligger på ungplusswebdesignub-del.github.io/UngPluss/
-export default defineConfig({ base: '/UngPluss/', plugins: [bildePlugin] });
+export default defineConfig({
+  base: '/UngPluss/',
+  plugins: [bildePlugin],
+  // 3D-heroen (Three.js med GLB-laster, ca. 160 kB gzip) ligger i en egen fil som lastes etter første maling.
+  build: { chunkSizeWarningLimit: 700 },
+});

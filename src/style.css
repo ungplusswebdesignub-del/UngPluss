@@ -5,7 +5,8 @@
   --hvit: #ffffff;
   --papir: #f7f9fa;
   --turkis: #0ea5a4;
-  --korall: #ff6b35;
+  /* Dyp blågrønn fra samme familie som turkisen: knapper og markeringer på lys bunn (5,9:1 mot hvit tekst). */
+  --petrol: #0e6f78;
   --linje: #dce3e7;
   --dempet: #55646e;
   --lys-tekst: #d5dde2;
@@ -78,10 +79,10 @@ a {
   outline-offset: 3px;
   border-radius: 4px;
 }
-/* Korall har for lav kontrast mot hvitt, så den brukes bare på mørk bunn. */
+/* På mørk bunn er skifer usynlig – der får fokusrammen turkis. */
 .case :focus-visible,
 .bunn :focus-visible {
-  outline-color: var(--korall);
+  outline-color: var(--turkis);
 }
 
 [hidden] {
@@ -254,11 +255,11 @@ a {
   transition-duration: 60ms;
 }
 .knapp-primar {
-  background: var(--korall);
-  color: var(--skifer);
+  background: var(--petrol);
+  color: var(--hvit);
 }
 .knapp-sekundar {
-  background: transparent;
+  background: var(--hvit);
   color: var(--skifer);
   box-shadow: inset 0 0 0 2px var(--skifer);
 }
@@ -315,7 +316,7 @@ a {
   color: var(--turkis);
 }
 .merke-logo .pluss {
-  color: var(--korall);
+  color: var(--turkis);
 }
 .merke-navn {
   font-family: var(--display);
@@ -329,7 +330,8 @@ a {
   margin: 0;
   padding: 0;
 }
-.meny a {
+.meny a,
+.some a {
   position: relative;
   display: inline-block;
   padding-block: 0.4rem;
@@ -337,8 +339,9 @@ a {
   font-size: 0.9375rem;
   text-decoration: none;
 }
-/* Understrek som tegnes fra venstre – transform, ikke width. */
-.meny a::after {
+/* Understrek som tegnes fra venstre – transform, ikke width. Brukes i menyen og på de sosiale kanalene. */
+.meny a::after,
+.some a::after {
   content: '';
   position: absolute;
   left: 0;
@@ -351,15 +354,34 @@ a {
   transition: transform var(--middels) var(--kurve);
 }
 .meny a:hover::after,
-.meny a:focus-visible::after {
+.meny a:focus-visible::after,
+.some a:hover::after,
+.some a:focus-visible::after {
   transform: scaleX(1);
 }
 
 /* ---------- Hero ---------- */
 
 .helt {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(3rem, 7vw, 6rem) var(--luft);
   overflow: hidden;
+}
+/* Kote-terrenget (src/terreng.ts) ligger bak innholdet og tones bort under overskriften. */
+/* Terrenget viskes ut under overskriften i selve shaderen, så laptopen og telefonen ikke tones bort. */
+.helt-3d {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--kurve);
+}
+.helt-3d.klar {
+  opacity: 1;
 }
 .helt-indre {
   display: grid;
@@ -390,15 +412,19 @@ a {
 .helt-bilde {
   position: relative;
   padding-bottom: 3rem;
+  perspective: 1400px;
 }
 .helt-bilde figure {
   margin: 0;
 }
+/* 3D-tilt: main.ts setter --rx/--ry ut fra musen. Telefonen ligger 48 px nærmere, så lagene får dybde. */
 .nettleser {
   border-radius: 12px;
   overflow: hidden;
   background: var(--skifer);
-  box-shadow: 0 30px 60px -24px rgb(39 52 61 / 0.45);
+  box-shadow: 0 0 0 1px rgb(39 52 61 / 0.1), 0 2px 4px rgb(39 52 61 / 0.06), 0 34px 70px -28px rgb(39 52 61 / 0.5);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--middels) var(--kurve), opacity var(--rolig) var(--kurve);
 }
 .nettleser-linje {
   padding: 0.55rem 1rem;
@@ -417,19 +443,79 @@ a {
   padding: 5px;
   border-radius: 20px;
   background: var(--skifer);
-  box-shadow: 0 24px 40px -16px rgb(39 52 61 / 0.5);
+  box-shadow: 0 0 0 1px rgb(39 52 61 / 0.1), 0 28px 48px -18px rgb(39 52 61 / 0.55);
+  /* Dybde: telefonen ligger foran og glir litt raskere opp enn PC-bildet når du ruller. main.ts setter --rull (px). */
+  transform: translate3d(0, calc(var(--rull, 0) * -0.1px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(48px);
+  transition: transform var(--middels) var(--kurve), opacity var(--rolig) var(--kurve);
 }
 .telefon .skjerm {
   border-radius: 15px;
   overflow: hidden;
   aspect-ratio: 390 / 844;
 }
-.helt-bildetekst {
+/* Når 3D-enhetene er klare, tones de flate skjermbildene bort. De står igjen for skjermlesere og som reserve. */
+.helt.med-3d .nettleser,
+.helt.med-3d .telefon {
+  opacity: 0;
+  pointer-events: none;
+}
+.nettleser img.bytter,
+.telefon img.bytter {
+  animation: tone var(--middels) var(--kurve);
+}
+
+/* Bildetekst og visningsknapper under bildene. */
+.helt-fot {
   position: absolute;
   right: 0;
   bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
   font-size: 0.875rem;
   color: var(--dempet);
+  /* Hvit «glorie» som på kartetiketter, så teksten kan leses over kotene. */
+  text-shadow: 0 0 3px var(--hvit), 0 0 8px var(--hvit), 0 0 14px var(--hvit);
+}
+.visninger {
+  display: flex;
+  gap: 1.1rem;
+}
+.visninger button {
+  position: relative;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--dempet);
+  font: 600 0.875rem var(--display);
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: transform var(--rask) var(--kurve);
+}
+.visninger button:hover,
+.visninger button[aria-pressed='true'] {
+  color: var(--skifer);
+}
+.visninger button:active {
+  transform: translateY(1px);
+}
+/* Valgt visning får en petrol strek som tegnes fra venstre, som i bildeveksleren lenger ned. */
+.visninger button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--petrol);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--middels) var(--kurve);
+}
+.visninger button[aria-pressed='true']::after {
+  transform: scaleX(1);
 }
 
 /* ---------- Skjermbilder og plassholdere ---------- */
@@ -563,7 +649,7 @@ a {
   bottom: -1px;
   width: 1px;
   height: 3px;
-  background: var(--korall);
+  background: var(--turkis); /* lys turkis: petrol er for mørk mot skiferbunnen */
   transform-origin: left;
   transform: translateX(var(--x, 0px)) scaleX(var(--w, 0));
   transition: transform 420ms var(--kurve);
@@ -575,6 +661,7 @@ a {
 .galleri-vis {
   margin: 0;
   animation: bytt-fram 480ms var(--kurve);
+  perspective: 1600px;
 }
 .galleri-scene[data-retning='bak'] .galleri-vis {
   animation-name: bytt-bak;
@@ -582,9 +669,13 @@ a {
 .galleri-vis img {
   animation: zoom-inn 900ms var(--kurve);
 }
+/* Skjermbildet vipper mot musen (--rx/--ry fra main.ts) og får en tynn kant mot den mørke bunnen. */
 .galleri-vis .skjerm {
   border-radius: 10px;
   overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--middels) var(--kurve);
 }
 .galleri-mobil .skjerm img {
   padding-block: 1.5rem;
@@ -723,8 +814,22 @@ a {
 }
 .steg-liste li {
   counter-increment: steg;
-  border-top: 3px solid var(--turkis);
-  padding-top: 1.5rem;
+  position: relative;
+  padding-top: calc(1.5rem + 3px);
+}
+/* Streken over hvert steg tegnes fra venstre når steget kommer til syne – én etter én, i rekkefølge. */
+.steg-liste li::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--turkis);
+  transform-origin: left;
+  transition: transform 900ms var(--kurve);
+  transition-delay: calc(150ms + var(--d, 0) * 90ms);
+}
+.steg-liste li.vent::after {
+  transform: scaleX(0);
 }
 .steg-liste li::before {
   content: counter(steg);
@@ -773,7 +878,7 @@ a {
   font-weight: 800;
   font-size: clamp(1.25rem, 2.6vw, 2rem);
   letter-spacing: -0.035em;
-  text-decoration-color: var(--korall);
+  text-decoration-color: var(--petrol);
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.18em;
   overflow-wrap: anywhere;
@@ -803,6 +908,7 @@ a {
   gap: 1.25rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: 16px;
+  border: 1px solid var(--linje);
   background: var(--papir);
 }
 .skjema label {
@@ -833,9 +939,12 @@ a {
 .skjema textarea:hover {
   border-color: var(--dempet);
 }
-.skjema input:focus,
-.skjema textarea:focus {
+/* Fokus: mørk kant og en rolig turkis ring i stedet for den generelle omrisslinjen. */
+.skjema input:focus-visible,
+.skjema textarea:focus-visible {
+  outline: none;
   border-color: var(--skifer);
+  box-shadow: 0 0 0 4px rgb(14 165 164 / 0.25);
 }
 .skjema .knapp {
   justify-self: start;
@@ -882,27 +991,6 @@ a {
 }
 .some a {
   color: var(--hvit);
-  font-weight: 500;
-}
-.bevegelse-bryter {
-  padding: 0.45rem 1rem;
-  border: 1px solid rgb(255 255 255 / 0.3);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--lys-tekst);
-  font: 500 0.875rem var(--tekst);
-  cursor: pointer;
-  transition: transform var(--rask) var(--kurve);
-}
-.bevegelse-bryter:hover {
-  border-color: var(--hvit);
-}
-.bevegelse-bryter:active {
-  transform: scale(0.97);
-}
-.bryter-tilstand {
-  font-weight: 700;
-  color: var(--hvit);
 }
 
 /* ---------- Responsivt ---------- */
@@ -934,10 +1022,9 @@ a {
   .merke-navn {
     display: none;
   }
-  .helt-bildetekst {
+  .helt-fot {
     position: static;
     margin-top: 1rem;
-    text-align: right;
   }
   .helt-bilde {
     padding-bottom: 0;
@@ -948,47 +1035,4 @@ a {
   .galleri-mobil .skjerm {
     aspect-ratio: 3 / 4;
   }
-}
-
-/* ---------- Redusert bevegelse ----------
-   Skriptet i <head> setter html.rolig (systeminnstilling eller bryteren i bunnteksten) før første maling.
-   Da flytter ingenting seg og alt vises umiddelbart. Eneste unntak er korte toninger (kun opacity)
-   som tilbakemelding på klikk. Mediespørringen under dekker besøkende uten JavaScript. */
-@media (prefers-reduced-motion: reduce) {
-  html:not(.full) *,
-  html:not(.full) *::before,
-  html:not(.full) *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-html.rolig {
-  scroll-behavior: auto;
-}
-html.rolig *,
-html.rolig *::before,
-html.rolig *::after {
-  animation: none !important;
-  transition: none !important;
-}
-html.rolig .galleri-vis,
-html.rolig .kopier-status.vis,
-html.rolig .skjema-status.vis,
-html.rolig .lysboks[open] img {
-  animation: tone var(--middels) var(--kurve) !important;
-}
-html.rolig .knapp::before,
-html.rolig .forstorr::after {
-  transition: opacity var(--rask) var(--kurve) !important;
-}
-html.rolig [data-reveal].vent {
-  opacity: 1;
-  transform: none;
-}
-html.rolig .knapp:hover,
-html.rolig .knapp:active,
-html.rolig .forstorr:hover img,
-html.rolig .forstorr:focus-visible img,
-html.rolig .forstorr::after {
-  transform: none;
 }

@@ -31,7 +31,15 @@ try {
   await mobil.getByRole('button', { name: /Utforsk i 3D/ }).waitFor({ state: 'visible', timeout: 60000 });
   await mobil.waitForTimeout(6000);
   await mobil.screenshot({ path: `${mappe}/04-mobil-hero.png` });
+
+  // Samme visninger på mobil – vises på telefonskjermen i heroen når du bytter visning.
+  await mobil.getByRole('button', { name: /Utforsk i 3D/ }).click();
+  await mobil.waitForTimeout(3500);
+  await mobil.screenshot({ path: `${mappe}/05-mobil-3d.png` });
+  await mobil.locator('button.pin[data-zone="B3"]').dispatchEvent('click');
+  await mobil.waitForTimeout(3500);
+  await mobil.screenshot({ path: `${mappe}/06-mobil-delomrade.png` });
 } finally {
   await browser.close();
 }
-console.log(`Lagret fire bilder i ${mappe}/`);
+console.log(`Lagret seks bilder i ${mappe}/`);

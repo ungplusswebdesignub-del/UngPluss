@@ -13,7 +13,7 @@ const flater = [
 mkdirSync('tests/shots', { recursive: true });
 const server = await preview({ preview: { port: 4173 } });
 const url = server.resolvedUrls.local[0];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const feil = [];
 
 try {
@@ -32,6 +32,11 @@ try {
       scrollTo(0, 0);
     });
     await page.waitForTimeout(900);
+    // 3D-heroen: vent til laptop og telefon er lastet (eller mangler) og alt står stille.
+    await page.waitForFunction(() => {
+      const l = document.querySelector('canvas.helt-3d');
+      return !l || (['klar', 'mangler'].includes(l.dataset.enheter) && !l.hasAttribute('data-tegner'));
+    }, null, { timeout: 60000 });
 
     const sjekk = await page.evaluate(() => ({
       forBred: document.documentElement.scrollWidth > innerWidth,
@@ -44,13 +49,6 @@ try {
     console.log(`${navn}: tests/shots/${navn}.png`);
     await page.close();
   }
-
-  // Redusert bevegelse: ingenting skal skjules eller animeres.
-  const rolig = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await rolig.goto(url, { waitUntil: 'networkidle' });
-  const skjult = await rolig.evaluate(() => document.querySelectorAll('.vent').length);
-  if (skjult) feil.push(`redusert bevegelse: ${skjult} element(er) er skjult`);
-  await rolig.close();
 } finally {
   await browser.close();
   await new Promise((ferdig) => server.httpServer.close(ferdig));
