@@ -231,6 +231,7 @@ describe('kotene i Furefjellet', () => {
 describe('kotenes drift', () => {
   it('står stille utenfor bildet og går når seksjonen er synlig', async () => {
     const side = await åpne();
+    expect(await side.$eval('.koter > g > g > g', (el) => el.getAnimations()[0]?.playState)).toBe('paused'); // seksjonen titter bare opp over skjermkanten ved lasting
     const spiller = (tilstand: string) =>
       side.waitForFunction((t) => document.querySelector('.koter > g > g > g')!.getAnimations()[0]?.playState === t, tilstand);
     await side.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // helt nederst: seksjonen er ute av bildet
@@ -344,7 +345,8 @@ describe('3D', { timeout: 90_000 }, () => {
     await klar(side);
     expect((await data(side)).enheter).toBe('mangler');
     expect(await side.$eval('.helt', (el) => el.classList.contains('med-3d'))).toBe(false);
-    expect(await opasitet(side, '.nettleser')).toBe('1');
+    await side.waitForFunction(() => getComputedStyle(document.querySelector('.nettleser')!).opacity === '1'); // toner inn, så ikke les én gang
+    
     expect(jsFeil).toEqual([]); // nettleseren melder 404 i konsollen, men det blir ingen JS-feil
   });
 
