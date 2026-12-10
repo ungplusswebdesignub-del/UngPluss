@@ -207,6 +207,22 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
   });
 });
 
+describe('kotene i Furefjellet', () => {
+  it('vokser fram og blir synlige, følger musen og går tilbake i ro', async () => {
+    const side = await åpne();
+    await side.locator('.case-hode').scrollIntoViewIfNeeded();
+    await side.waitForFunction(() => getComputedStyle(document.querySelector('.koter g g')!).opacity === '1'); // aldri sittende skjult
+    const boks = (await side.locator('.case').boundingBox())!;
+    const mx = () => side.$eval('.koter', (el) => (el as SVGElement).style.getPropertyValue('--mx'));
+    await side.mouse.move(boks.x + 20, Math.max(boks.y, 0) + 20);
+    const venstre = Number(await mx());
+    await side.mouse.move(boks.x + boks.width - 20, Math.max(boks.y, 0) + 20);
+    expect(Number(await mx())).toBeGreaterThan(venstre);
+    await side.locator('.case').dispatchEvent('pointerleave');
+    expect(await mx()).toBe('0');
+  });
+});
+
 describe('smal skjerm', () => {
   it('heroen er ikke bredere enn skjermen på 360 px', async () => {
     const side = await åpne({ viewport: { width: 360, height: 740 } });

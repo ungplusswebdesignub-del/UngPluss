@@ -156,9 +156,9 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 // main.ts setter bare --mx/--my (−1…1); flyttingen og utjevningen er CSS.
 if (caseSeksjon && koter && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   caseSeksjon.addEventListener('pointermove', (e) => {
-    const r = caseSeksjon.getBoundingClientRect();
-    koter.style.setProperty('--mx', String(((e.clientX - r.left) / r.width) * 2 - 1));
-    koter.style.setProperty('--my', String(((e.clientY - r.top) / r.height) * 2 - 1));
+    // Mot vinduet, ikke seksjonen: den er flere skjermhøyder høy, så musen ville knapt flyttet seg loddrett.
+    koter.style.setProperty('--mx', String((e.clientX / innerWidth) * 2 - 1));
+    koter.style.setProperty('--my', String((e.clientY / innerHeight) * 2 - 1));
   });
   caseSeksjon.addEventListener('pointerleave', () => {
     koter.style.setProperty('--mx', '0');
