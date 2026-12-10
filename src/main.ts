@@ -68,6 +68,8 @@ if ('IntersectionObserver' in window) {
 // ---------- Fremdriftslinje og dybde i toppbildet ----------
 const fremdrift = document.querySelector<HTMLElement>('.fremdrift');
 const telefon = document.querySelector<HTMLElement>('.telefon');
+const koter = document.querySelector<SVGElement>('.koter');
+const caseSeksjon = koter?.parentElement;
 let rammeBestilt = false;
 const oppdaterFremdrift = () => {
   rammeBestilt = false;
@@ -75,6 +77,11 @@ const oppdaterFremdrift = () => {
   fremdrift?.style.setProperty('--p', String(maks > 0 ? Math.min(1, scrollY / maks) : 0));
   // Settes på selve telefonen, ikke på <html>, så bare den beregnes på nytt.
   telefon?.style.setProperty('--rull', String(Math.min(scrollY, innerHeight)));
+  // Kotene i Furefjellet-seksjonen: 0 når seksjonen kommer inn nederst, 1 når den går ut øverst.
+  if (caseSeksjon) {
+    const r = caseSeksjon.getBoundingClientRect();
+    koter?.style.setProperty('--k', String(Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)))));
+  }
 };
 const bestillFremdrift = () => {
   if (rammeBestilt) return;
