@@ -567,7 +567,7 @@ a {
   fill: none;
   stroke: var(--turkis);
   stroke-width: 1.2;
-  opacity: 0.14;
+  opacity: 0.2;
   pointer-events: none;
 }
 .koter use {
@@ -607,8 +607,8 @@ a {
   border-top: 1px solid rgb(255 255 255 / 0.15);
 }
 .fakta div {
-  flex: 1 1 10rem;
-  padding: 1.25rem 1.5rem 0 0;
+  flex: 1 1 12rem;
+  padding: 1.5rem 1.5rem 0 0;
 }
 .fakta dt {
   font-size: 0.875rem;
@@ -617,9 +617,11 @@ a {
 .fakta dd {
   margin: 0.25rem 0 0;
   font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: var(--turkis);
 }
 
@@ -677,6 +679,14 @@ a {
 }
 .galleri-vis img {
   animation: zoom-inn 900ms var(--kurve);
+}
+/* Skjermbildet står bredere enn tekstkolonnen (opptil 1480 px), så produktet er hovedsaken. Mobilbildet er smalt og blir i kolonnen. */
+.galleri-vis:not(.galleri-mobil) {
+  --ut: calc((min(100vw - 2.5rem, 1480px) - min(100vw - 2.5rem, var(--bredde))) / 2);
+  margin-inline: calc(var(--ut) * -1);
+}
+.galleri-vis:not(.galleri-mobil) figcaption {
+  margin-inline: var(--ut); /* teksten blir stående i tekstkolonnen */
 }
 /* Skjermbildet vipper mot musen (--rx/--ry fra main.ts) og får en tynn kant mot den mørke bunnen. */
 .galleri-vis .skjerm {
@@ -845,10 +855,10 @@ a {
   display: block;
   font-family: var(--display);
   font-weight: 800;
-  font-size: 4.5rem;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: var(--skifer);
+  font-size: clamp(4.5rem, 8vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--petrol);
   margin-bottom: 1.25rem;
 }
 .steg-liste h3 {
