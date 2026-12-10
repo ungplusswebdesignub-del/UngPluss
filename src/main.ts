@@ -152,6 +152,20 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }
 }
 
+// ---------- Kotene i Furefjellet-seksjonen følger musen (bare med mus) ----------
+// main.ts setter bare --mx/--my (−1…1); flyttingen og utjevningen er CSS.
+if (caseSeksjon && koter && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  caseSeksjon.addEventListener('pointermove', (e) => {
+    const r = caseSeksjon.getBoundingClientRect();
+    koter.style.setProperty('--mx', String(((e.clientX - r.left) / r.width) * 2 - 1));
+    koter.style.setProperty('--my', String(((e.clientY - r.top) / r.height) * 2 - 1));
+  });
+  caseSeksjon.addEventListener('pointerleave', () => {
+    koter.style.setProperty('--mx', '0');
+    koter.style.setProperty('--my', '0');
+  });
+}
+
 // ---------- Forstørret skjermbilde ----------
 const lysboks = document.querySelector<HTMLDialogElement>('.lysboks');
 const lysboksBilde = lysboks?.querySelector('img');
