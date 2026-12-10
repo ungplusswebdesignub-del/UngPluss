@@ -456,7 +456,11 @@ a {
 /* Så lenge 3D-lerretet finnes og enhetene ikke mangler, er de flate skjermbildene skjult fra første maling – ellers blinker de før 3D-en kommer.
    De står igjen for skjermlesere og kommer tilbake som reserve (uten WebGL2, mangler en modell, tapt kontekst eller tidsavbrudd i main.ts). */
 .helt:not(.vis-flate):has(> canvas.helt-3d:not([data-enheter='mangler'])) .nettleser,
-.helt:not(.vis-flate):has(> canvas.helt-3d:not([data-enheter='mangler'])) .telefon,
+.helt:not(.vis-flate):has(> canvas.helt-3d:not([data-enheter='mangler'])) .telefon {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Egen regel: nettlesere uten :has() ville ellers droppet hele lista, også denne. */
 .helt.med-3d .nettleser,
 .helt.med-3d .telefon {
   opacity: 0;
