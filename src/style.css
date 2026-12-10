@@ -1009,7 +1009,7 @@ a {
   .case-hode,
   .case-fot,
   .kontakt-indre {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr); /* ikke 1fr: URL-linjen i toppbildet ville ellers gjort hele kolonnen bredere enn skjermen */
   }
   .helt-bilde {
     max-width: 40rem;
