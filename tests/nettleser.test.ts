@@ -207,6 +207,14 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
   });
 });
 
+describe('smal skjerm', () => {
+  it('heroen er ikke bredere enn skjermen på 360 px', async () => {
+    const side = await åpne({ viewport: { width: 360, height: 740 } });
+    const kant = await side.$eval('.helt-fot', (el) => el.getBoundingClientRect().right);
+    expect(kant).toBeLessThanOrEqual(360);
+  });
+});
+
 describe('3D', { timeout: 90_000 }, () => {
   const LERRET = 'canvas.helt-3d';
   const VENT = { timeout: 60_000 }; // programvare-WebGL er tregt
