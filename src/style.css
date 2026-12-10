@@ -586,15 +586,39 @@ a {
   transition: transform var(--middels) var(--kurve);
 }
 /* Innganger: kotene vokser fram én og én innenfra og ut når overskriften kommer til syne (samme signal som scroll-reveal). */
-.koter g g {
+.koter > g > g {
   transform-box: view-box;
   transform-origin: 520px 300px;
   transition: transform var(--rolig) var(--kurve), opacity var(--rolig) var(--kurve);
   transition-delay: calc((5 - var(--i)) * 60ms);
 }
-.case:has(.case-hode.vent) .koter g g {
+.case:has(.case-hode.vent) .koter > g > g {
   opacity: 0;
   transform: scale(0.9);
+}
+/* Sakte drift (eneste løkke på siden, valgt av brukeren 2026-12-10): hver kote svinger noen få grader fram og tilbake over 1,5–3 minutter, så kotene lever også på mobil og når musen står stille.
+   Står stille til seksjonen er i bildet (.case.synlig, satt av main.ts), så tegnearbeidet ikke går når den ligger utenfor skjermen. */
+.koter > g > g > g {
+  transform-box: view-box;
+  transform-origin: 520px 300px;
+  animation-name: drift;
+  animation-duration: calc(45s + var(--i) * 10s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-delay: 1s;
+  animation-play-state: paused;
+}
+.case.synlig .koter > g > g > g {
+  animation-play-state: running;
+}
+@keyframes drift {
+  from {
+    transform: rotate(calc(var(--f) * -0.14deg));
+  }
+  to {
+    transform: rotate(calc(var(--f) * 0.14deg));
+  }
 }
 .case-indre {
   position: relative;

@@ -2,7 +2,7 @@
 // og sjekker at bevegelse, scroll-reveal og interaksjoner faktisk virker.
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
 import { createServer, type ViteDevServer } from 'vite';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -16,6 +16,11 @@ beforeAll(async () => {
   // Tillat programvare-WebGL (SwiftShader) der det ikke finnes skjermkort, som på GitHub, så 3D-terrenget kan testes.
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 }, 60_000);
+
+// Lukk sidene etter hver test: kotenes sakte drift og 3D-en tegner på åpne sider og ville ellers tatt maskinkraft fra de neste testene.
+afterEach(async () => {
+  for (const k of browser?.contexts() ?? []) await k.close();
+});
 
 afterAll(async () => {
   await browser?.close();
@@ -220,6 +225,18 @@ describe('kotene i Furefjellet', () => {
     expect(Number(await mx())).toBeGreaterThan(venstre);
     await side.locator('.case').dispatchEvent('pointerleave');
     expect(await mx()).toBe('0');
+  });
+});
+
+describe('kotenes drift', () => {
+  it('står stille utenfor bildet og går når seksjonen er synlig', async () => {
+    const side = await åpne();
+    const spiller = (tilstand: string) =>
+      side.waitForFunction((t) => document.querySelector('.koter > g > g > g')!.getAnimations()[0]?.playState === t, tilstand);
+    await side.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); // helt nederst: seksjonen er ute av bildet
+    await spiller('paused');
+    await side.locator('.case-hode').scrollIntoViewIfNeeded();
+    await spiller('running');
   });
 });
 

@@ -152,6 +152,11 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }
 }
 
+// ---------- Kotenes sakte drift går bare mens seksjonen er i bildet ----------
+if (caseSeksjon && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([o]) => caseSeksjon.classList.toggle('synlig', o.isIntersecting)).observe(caseSeksjon);
+}
+
 // ---------- Kotene i Furefjellet-seksjonen følger musen (bare med mus) ----------
 // main.ts setter bare --mx/--my (−1…1); flyttingen og utjevningen er CSS.
 if (caseSeksjon && koter && matchMedia('(hover: hover) and (pointer: fine)').matches) {
