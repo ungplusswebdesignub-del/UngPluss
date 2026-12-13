@@ -81,4 +81,5 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Instagram: https://www.instagram.com/ungplusswebdesignub/
 - TikTok: https://www.tiktok.com/@ungpluss?lang=en
 - YouTube: https://www.youtube.com/@Ung-PlussUB
+- I bunnteksten har kanalene sine egne merker (SVG fra Simple Icons, CC0, `fill: currentColor`, `aria-hidden`) og en turkis prikk imellom – ønsket av brukeren 2026-12-13. Merkene er gjenkjenning, ikke pynt. Under 640 px brytes linjen, og prikkene tas bort.
 - Kontaktskjemaet sender ingenting selv: det fyller ut en e-post i besøkendes eget e-postprogram (`mailto:`).

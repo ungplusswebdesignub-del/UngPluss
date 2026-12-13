@@ -334,7 +334,9 @@ a {
 .meny a,
 .some a {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding-block: 0.4rem;
   font-weight: 500;
   font-size: 0.9375rem;
@@ -1276,10 +1278,30 @@ a {
 .some {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  align-items: center;
+  gap: 0.5rem 0;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.some li {
+  display: flex;
+  align-items: center;
+}
+/* Turkis prikk mellom kanalene (ønsket av brukeren 2026-12-13). Under 640 px brytes linjen, og da tas prikkene bort. */
+.some li + li::before {
+  content: '·';
+  margin-inline: 0.8rem;
+  color: var(--turkis);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.some-ikon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
 }
 .some a {
   color: var(--hvit);
@@ -1328,6 +1350,12 @@ a {
 }
 
 @media (max-width: 640px) {
+  .some {
+    gap: 0.25rem 1.25rem;
+  }
+  .some li + li::before {
+    content: none;
+  }
   .meny,
   .merke-navn {
     display: none;
