@@ -235,8 +235,13 @@ describe('oppstartsskjerm', { timeout: 30_000 }, () => {
     requestAnimationFrame(ramme);
   };
 
-  async function åpneMedOppstart(init?: () => void) {
+  async function åpneMedOppstart(init?: () => void, cssForsinkelse = 0) {
     const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    if (cssForsinkelse)
+      await kontekst.route('**/src/style.css*', async (r) => {
+        await new Promise((ferdig) => setTimeout(ferdig, cssForsinkelse));
+        await r.continue();
+      });
     await kontekst.addInitScript(utenWebGL2);
     await kontekst.addInitScript(måler);
     if (init) await kontekst.addInitScript(init);
@@ -248,8 +253,8 @@ describe('oppstartsskjerm', { timeout: 30_000 }, () => {
     return { side, egneFeil };
   }
 
-  it('UNGPLUSS blir til UP+, WEBDESIGN UB kommer når linjen er full, og skjermen slipper taket', async () => {
-    const { side, egneFeil } = await åpneMedOppstart();
+  const helForløp = async (cssForsinkelse = 0) => {
+    const { side, egneFeil } = await åpneMedOppstart(undefined, cssForsinkelse);
     expect(await side.evaluate(() => document.documentElement.classList.contains('vis-oppstart'))).toBe(true);
     expect(await side.textContent('.oppstart-ord')).toBe('UNGPLUSS');
     expect(await side.$eval('.oppstart', (el) => getComputedStyle(el).pointerEvents)).toBe('none'); // stenger aldri siden
@@ -269,10 +274,19 @@ describe('oppstartsskjerm', { timeout: 30_000 }, () => {
     expect(prøver.filter((p) => p.under > 0.02).every((p) => p.linje > 0.98)).toBe(true);
     expect(egneFeil).toEqual([]);
 
+    return side;
+  };
+
+  it('UNGPLUSS blir til UP+, WEBDESIGN UB kommer når linjen er full, og skjermen slipper taket', async () => {
+    const side = await helForløp();
     // Samme økt: ny lasting viser ingen oppstartsskjerm.
     await side.reload({ waitUntil: 'domcontentloaded' });
     expect(await side.evaluate(() => document.documentElement.classList.contains('vis-oppstart'))).toBe(false);
     await side.waitForFunction(() => !document.querySelector('.oppstart'));
+  });
+
+  it('kommer stilarket sent, spilles hele forløpet likevel ferdig før skjermen fjernes', async () => {
+    await helForløp(1200);
   });
 
   it('vises ikke når nettleseren ikke gir tilgang til sessionStorage', async () => {

@@ -19,9 +19,15 @@ else if (oppstart) {
     slipp();
     oppstart.remove();
   };
+  // Følger selve uttoningen (o-ut), ikke klokka: tidslinjen starter når stilarket er på plass, og det kan komme sent.
+  const ut = oppstart.getAnimations().find((a) => (a as CSSAnimation).animationName === 'o-ut');
+  if (ut) {
+    if (Number(ut.currentTime) >= 2050) slipp(); // main.ts kom etter at uttoningen begynte
+    ut.finished.then(ferdig, ferdig);
+  }
   oppstart.addEventListener('animationstart', (e) => e.target === oppstart && e.animationName === 'o-ut' && slipp());
-  oppstart.addEventListener('animationend', (e) => e.target === oppstart && e.animationName === 'o-ut' && ferdig());
-  setTimeout(ferdig, Math.max(0, 2900 - performance.now()));
+  // Reserve regnet fra nå: hele forløpet er 2,45 s, så skjermen er alltid borte innen 3,2 s etter at main.ts kjører.
+  setTimeout(ferdig, 3200);
 }
 
 // ---------- Heroen i 3D: kote-terreng, laptop og telefon (Three.js) ----------
