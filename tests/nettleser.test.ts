@@ -143,9 +143,15 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
     await forside.click();
     expect(await side.isVisible('#vis-forside')).toBe(true);
     expect(await animasjon(side, '#vis-forside')).toBe('bytt-fram');
-    await side.waitForTimeout(500);
     const fane = await forside.evaluate((el: HTMLElement) => ({ x: el.offsetLeft, b: el.offsetWidth }));
-    expect(await matrise(side, '.galleri-strek')).toEqual({ skala: fane.b, x: fane.x });
+    // Vent til overgangen er i mål (innenfor en halv piksel) – en fast ventetid holder ikke på en travel maskin.
+    await side.waitForFunction(
+      ({ b, x }) => {
+        const m = new DOMMatrix(getComputedStyle(document.querySelector('.galleri-strek')!).transform);
+        return Math.abs(m.a - b) < 0.5 && Math.abs(m.e - x) < 0.5;
+      },
+      fane,
+    );
 
     await side.keyboard.press('ArrowLeft');
     expect(await side.evaluate(() => document.activeElement?.textContent)).toBe('Delområde');

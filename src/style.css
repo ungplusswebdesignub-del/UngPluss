@@ -81,8 +81,13 @@ a {
 }
 /* På mørk bunn er skifer usynlig – der får fokusrammen turkis. */
 .case :focus-visible,
+.priser :focus-visible,
 .bunn :focus-visible {
   outline-color: var(--turkis);
+}
+/* … men ikke i det hvite priskortet. */
+.priser .pris-kort :focus-visible {
+  outline-color: var(--skifer);
 }
 
 [hidden] {
@@ -989,7 +994,7 @@ a {
 
 /* ---------- Priser ----------
    Prisene er fra forretningsplanen (pitchen, 2026-12-13): grunnpakke fra 5 000 kr, skreddersøm + 3D fra 12 000 kr, fastpris, ingen MVA.
-   Mørk bunn som Furefjellet; kortet med 3D er hvitt og veier tyngst (farge og knapp, ingen merkelapp). */
+   Mørk bunn som Furefjellet, med ett hvitt kort og en bryter mellom pakkene (se .pris-kort under). */
 .priser {
   background: var(--skifer);
   color: var(--hvit);
@@ -1291,6 +1296,7 @@ a {
 /* Turkis prikk mellom kanalene (ønsket av brukeren 2026-12-13). Under 640 px brytes linjen, og da tas prikkene bort. */
 .some li + li::before {
   content: '·';
+  content: '·' / ''; /* skjermlesere skal ikke lese opp prikken */
   margin-inline: 0.8rem;
   color: var(--turkis);
   font-weight: 700;
