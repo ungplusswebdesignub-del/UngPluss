@@ -39,6 +39,9 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Bildeveksleren: turkis strek (`.galleri-strek`) glir til valgt fane, nytt bilde glir inn fra siden du blar mot (`data-retning`). Skjermbildene åpnes forstørret i `<dialog class="lysboks">`.
 - Redusert bevegelse: animasjonene og 3D-en er alltid på – ingen bryter, og `prefers-reduced-motion` (f.eks. Windows med «Animasjonseffekter» av) skrur dem ikke av. Derfor holdes bevegelsen kort og rolig: under 1 s (unntatt oppstartsskjermen), små forflytninger, ingen løkker (unntatt kotene), og innhold blir aldri sittende skjult eller hoppe i layouten. `npm.cmd test` sjekker at ingenting skrur dem av.
 
+## Furefjellet-seksjonen
+- Kunden ser bare det som trengs for å bestemme seg: tittel, én salgssetning, «Åpne Furefjellet» og bildeveksleren. Oppdraget og leveranselisten ligger bak én `<details class="case-mer">` («Se hva vi leverte» / «Lukk listen», + som blir ×). Ingen `data-reveal` inne i `<details>` – lukket innhold har ingen størrelse og ville blitt sittende med `.vent`.
+
 ## Oppstartsskjerm
 - Vises én gang per økt: det lille skriptet øverst i `<head>` i `index.html` sjekker `sessionStorage` (`ungpluss-oppstart`), setter nøkkelen og legger `vis-oppstart` på `<html>`. Kaster `sessionStorage` (privat modus, blokkert lagring) eller er JavaScript av, vises den ikke i det hele tatt. Klassen på `<html>` heter `vis-oppstart` – aldri `oppstart`, som er selve skjermen (`.oppstart`).
 - Forløpet (ren CSS fra første maling, ca. 2,45 s – et bevisst unntak fra «under 1 s» som følger av bestillingen 2026-12-13 på et forløp i tre faser): «UNGPLUSS» kommer inn bokstav for bokstav (0–0,3 s) · lastelinjen fylles (`scaleX`, 0,1–1,5 s) · ordet trekkes sammen til «UP+» (0,55–1,1 s): N og G glir inn i U, «LUSS» trekkes sammen til +, U og P vokser 2,1× og krysstones over i logoens turkise U og hvite P · «WEBDESIGN UB» (Inter 400, versaler, sporing 0,42em, `--lys-dempet`) når linjen er full (1,5 s) · skjermen toner ut (2,05–2,45 s).
@@ -68,7 +71,8 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 ## Priser
 - Seksjonen `#priser` (mellom «Slik jobber vi» og «Kontakt», «Priser» i menyen) bygger på forretningsplanen/pitchen (2026-12-13): grunnpakke fra 5 000 kr (eget design i Figma, mobiltilpasset, rask kode, kontaktskjema) og skreddersøm + 3D fra 12 000 kr (alt i grunnpakken + 3D-modell, områdekart eller større spesialfunksjoner, prises etter arbeidsmengde). Fastpris avtales før start, og som UB under 140 000 kr i omsetning tar vi ikke MVA. Endres prisene, endres de her, i `index.html` og i innholdstesten.
 - Ikke dikt opp noe utover pitchen: ingen månedspriser, timepris, «mest populær»-merke eller kundeantall. Telefonnummer, budsjett og roller fra pitchen står ikke på siden.
-- Knappene «Spør om …» går til kontaktskjemaet og skriver et startpunkt i meldingen hvis den er tom (`data-pakke`).
+- Ett kort med en bryter (`.pakkevalg`, `aria-pressed`-knapper i `role="group"`) i alle bredder: begge prisene står i bryteren, så de kan sammenlignes uten å bla, og pakke 2 viser «Alt i grunnpakken» + tilleggene. Panelene ligger i samme rute (ingen høydehopp), det skjulte er `inert`. `main.ts` slår bryteren på med `.har-valg`; uten JavaScript vises begge pakkene under hverandre. Grunnpakken er valgt først (forretningsplanen regner med at de fleste kundene tar den).
+- Knappen «Spør om …» (`.pakke-knapp`) følger valget og går til kontaktskjemaet og skriver et startpunkt i meldingen hvis den er tom (`data-pakke`).
 
 ## Team og kontakt
 - Teamet er Nathaniel, Oscar og Leonard. Omtal dem samlet som teamet bak UngPluss Webdesign UB – ikke dikt opp titler eller roller.

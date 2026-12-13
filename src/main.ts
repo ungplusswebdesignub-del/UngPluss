@@ -235,6 +235,25 @@ for (const knapp of document.querySelectorAll<HTMLButtonElement>('[data-kopier]'
   });
 }
 
+// ---------- Prisene: bryter mellom grunnpakken og skreddersøm + 3D ----------
+// Uten JavaScript vises begge pakkene under hverandre. Her slås bryteren på; selve overgangen er CSS.
+const prisKort = document.querySelector<HTMLElement>('.pris-kort');
+if (prisKort) {
+  const valg = [...prisKort.querySelectorAll<HTMLButtonElement>('[data-velg]')];
+  const paneler = [...prisKort.querySelectorAll<HTMLElement>('[data-panel]')];
+  const knapp = prisKort.querySelector<HTMLAnchorElement>('.pakke-knapp');
+  const tekst = { grunn: ['grunnpakken', 'Spør om grunnpakken'], '3d': ['skreddersøm med 3D', 'Spør om skreddersøm + 3D'] } as const;
+  const velg = (id: keyof typeof tekst) => {
+    prisKort.dataset.valgt = id;
+    for (const v of valg) v.setAttribute('aria-pressed', String(v.dataset.velg === id));
+    for (const p of paneler) p.inert = p.dataset.panel !== id;
+    if (knapp) [knapp.dataset.pakke, knapp.textContent] = tekst[id];
+  };
+  for (const v of valg) v.addEventListener('click', () => velg(v.dataset.velg as keyof typeof tekst));
+  prisKort.classList.add('har-valg');
+  velg('grunn');
+}
+
 // ---------- Pakkeknappene: lenken går til kontaktskjemaet, og meldingen får et startpunkt hvis den er tom ----------
 for (const lenke of document.querySelectorAll<HTMLAnchorElement>('[data-pakke]')) {
   lenke.addEventListener('click', () => {

@@ -332,6 +332,37 @@ describe('kotenes drift', () => {
   });
 });
 
+describe('priser og Furefjellet-listen', () => {
+  it('bryteren bytter pakke uten at kortet endrer høyde, og knappen følger valget', async () => {
+    const side = await åpne({ viewport: { width: 390, height: 844 } });
+    const kort = side.locator('.pris-kort');
+    await kort.scrollIntoViewIfNeeded();
+    const høyde = await kort.evaluate((el) => el.getBoundingClientRect().height);
+    expect(await side.getAttribute('[data-velg="grunn"]', 'aria-pressed')).toBe('true');
+    expect(await side.$eval('[data-panel="3d"]', (el) => (el as HTMLElement).inert)).toBe(true);
+
+    await side.click('[data-velg="3d"]');
+    expect(await side.getAttribute('[data-velg="3d"]', 'aria-pressed')).toBe('true');
+    expect(await side.$eval('[data-panel="grunn"]', (el) => (el as HTMLElement).inert)).toBe(true);
+    await side.waitForFunction(() => getComputedStyle(document.querySelector('[data-panel="3d"]')!).opacity === '1');
+    expect(await side.textContent('.pakke-knapp')).toBe('Spør om skreddersøm + 3D');
+    expect(await kort.evaluate((el) => el.getBoundingClientRect().height)).toBe(høyde);
+
+    // Knappen tar deg til skjemaet med et startpunkt i meldingen.
+    await side.click('.pakke-knapp');
+    expect(await side.inputValue('textarea[name="melding"]')).toContain('skreddersøm med 3D');
+  });
+
+  it('leveranselisten i Furefjellet er lukket til du åpner den', async () => {
+    const side = await åpne();
+    const liste = side.locator('.case-mer .leveranser');
+    expect(await liste.isVisible()).toBe(false);
+    await side.locator('.case-mer summary').click();
+    await expect.poll(() => liste.isVisible()).toBe(true);
+    expect(await side.textContent('.case-mer summary')).toContain('Lukk listen');
+  });
+});
+
 describe('smal skjerm', () => {
   it('heroen er ikke bredere enn skjermen på 360 px', async () => {
     const side = await åpne({ viewport: { width: 360, height: 740 } });

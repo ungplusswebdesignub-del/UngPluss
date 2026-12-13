@@ -117,11 +117,6 @@
               <p class="case-ingress">Hele planområdet kan utforskes i nettleseren – uten å laste ned noe.</p>
               <a class="knapp knapp-lys" href="https://ungplusswebdesignub-del.github.io/Furefjellet/" target="_blank" rel="noopener">Åpne Furefjellet</a>
             </div>
-            <dl class="fakta">
-              <div data-reveal style="--d: 1"><dt>Oppdraget</dt><dd>Prosjektside for områdeplanen Dalstø–Mjåtveitstø: rundt 696,5 dekar og inntil 800 boliger.</dd></div>
-              <div data-reveal style="--d: 2"><dt>Løsningen</dt><dd>En 3D-modell av terrenget som kjører rett i nettleseren, med klikkbare delområder.</dd></div>
-              <div data-reveal style="--d: 3"><dt>Valget</dt><dd>Three.js, fordi det fungerer på vanlige mobiler – uten app.</dd></div>
-            </dl>
           </div>
 
           <div class="galleri" data-reveal>
@@ -157,16 +152,19 @@
           </div>
 
           <div class="case-fot" data-reveal>
-            <div>
-              <h3>Dette leverte vi</h3>
-              <ul class="leveranser">
-                <li data-reveal style="--d: 1">Interaktiv 3D-terrengmodell i nettleseren, med klikkbare delområder og sidepaneler</li>
-                <li data-reveal style="--d: 2">Ytelsesoptimalisering av modellen og sidelastingen</li>
-                <li data-reveal style="--d: 3">Skreddersydd vektorlogo og visuell identitet</li>
-                <li data-reveal style="--d: 4">Egne delingskort (Open Graph), så lenken ser ordentlig ut når den deles på mobil og SMS</li>
-                <li data-reveal style="--d: 5">Full mobiltilpasning</li>
-              </ul>
-            </div>
+            <details class="case-mer">
+              <summary><span class="lukket">Se hva vi leverte</span><span class="apen">Lukk listen</span></summary>
+              <div class="case-mer-innhold">
+                <p>Prosjektside for områdeplanen Dalstø–Mjåtveitstø – rundt 696,5 dekar og inntil 800 boliger.</p>
+                <ul class="leveranser">
+                  <li>Interaktiv 3D-modell av terrenget, med klikkbare delområder og sidepaneler – laget med Three.js, så den fungerer på vanlige mobiler uten app</li>
+                  <li>Ytelsesoptimalisering av modellen og sidelastingen</li>
+                  <li>Skreddersydd vektorlogo og visuell identitet</li>
+                  <li>Egne delingskort, så lenken ser ordentlig ut når den deles på mobil og SMS</li>
+                  <li>Full mobiltilpasning</li>
+                </ul>
+              </div>
+            </details>
             <figure class="qr">
               <div class="skjerm skjerm-qr" data-fil="qr-furefjellet.svg">
                 <img src="assets/furefjellet/qr-furefjellet.svg" alt="QR-kode som åpner Furefjellet-siden" width="160" height="160" loading="lazy" />
@@ -203,30 +201,35 @@
             <h2 id="priser-tittel">Priser</h2>
             <p>Dere får en fastpris før vi begynner, avtalt ut fra hva siden skal inneholde.</p>
           </div>
-          <div class="pakker">
-            <article class="pakke" data-reveal style="--d: 1">
-              <h3>Grunnpakke</h3>
-              <p class="pris"><span>fra</span> 5&nbsp;000 <span>kr</span></p>
-              <p class="pakke-tekst">En skreddersydd nettside som er rask, tydelig og laget for akkurat deres bedrift.</p>
-              <ul>
-                <li>Eget design – dere ser og godkjenner skissen i Figma før vi koder</li>
-                <li>Tilpasset mobil, nettbrett og PC</li>
-                <li>Rask kode og komprimerte bilder</li>
-                <li>Kontaktskjema</li>
-              </ul>
-              <a class="knapp knapp-lys" href="#kontakt" data-pakke="grunnpakken">Spør om grunnpakken</a>
-            </article>
-            <article class="pakke pakke-lys" data-reveal style="--d: 2">
-              <h3>Skreddersøm + 3D</h3>
-              <p class="pris"><span>fra</span> 12&nbsp;000 <span>kr</span></p>
-              <p class="pakke-tekst">Alt i grunnpakken, pluss det som gjør siden til mer enn en vanlig nettside.</p>
-              <ul>
-                <li>Interaktiv 3D-modell, områdekart eller større spesialfunksjoner</li>
-                <li>Samme type leveranse som Furefjellet</li>
-                <li>Prises etter arbeidsmengde</li>
-              </ul>
-              <a class="knapp knapp-primar" href="#kontakt" data-pakke="skreddersøm med 3D">Spør om skreddersøm + 3D</a>
-            </article>
+          <div class="pris-kort" data-reveal style="--d: 1">
+            <div class="pakkevalg" role="group" aria-label="Velg pakke">
+              <button type="button" aria-pressed="true" data-velg="grunn"><span>Grunnpakke</span><span>fra 5&nbsp;000 kr</span></button>
+              <button type="button" aria-pressed="false" data-velg="3d"><span>Skreddersøm +&nbsp;3D</span><span>fra 12&nbsp;000 kr</span></button>
+            </div>
+            <div class="pakkepaneler">
+              <div class="pakkepanel" data-panel="grunn">
+                <h3>Grunnpakke</h3>
+                <p class="pris"><span>fra</span> 5&nbsp;000 <span>kr</span></p>
+                <p class="pakke-tekst">For håndverkere, industri- og servicebedrifter som trenger en rask og tydelig nettside.</p>
+                <ul>
+                  <li>Eget design – dere ser og godkjenner skissen i Figma før vi koder</li>
+                  <li>Tilpasset mobil, nettbrett og PC</li>
+                  <li>Rask kode og komprimerte bilder</li>
+                  <li>Kontaktskjema</li>
+                </ul>
+              </div>
+              <div class="pakkepanel" data-panel="3d">
+                <h3>Skreddersøm + 3D</h3>
+                <p class="pris"><span>fra</span> 12&nbsp;000 <span>kr</span></p>
+                <p class="pakke-tekst">For eiendom, utbygging og produkter som får mer ut av å vises i 3D – som Furefjellet.</p>
+                <ul>
+                  <li>Alt i grunnpakken</li>
+                  <li>Interaktiv 3D-modell, områdekart eller større spesialfunksjoner</li>
+                  <li>Prises etter arbeidsmengde</li>
+                </ul>
+              </div>
+            </div>
+            <a class="knapp knapp-primar pakke-knapp" href="#kontakt" data-pakke="grunnpakken">Spør om grunnpakken</a>
           </div>
           <p class="priser-fot" data-reveal>Som ungdomsbedrift under 140&nbsp;000 kr i omsetning betaler vi ikke MVA – dere slipper moms på prisene våre. Usikker på hva dere trenger? <a href="#kontakt">Fortell oss om bedriften</a>, så foreslår vi det som passer.</p>
         </div>

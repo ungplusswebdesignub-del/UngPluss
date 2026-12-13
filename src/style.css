@@ -691,28 +691,6 @@ a {
 .case-intro .knapp {
   margin-top: 1.5rem;
 }
-/* Kort fortalt i tre deler – oppdraget, løsningen og valget vi tok (fra pitchen). Rolig tekst, så tittelen og bildet bærer seksjonen. */
-.fakta {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
-  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgb(255 255 255 / 0.15);
-}
-.fakta dt {
-  font-size: 0.875rem;
-  color: var(--turkis);
-  font-weight: 600;
-}
-.fakta dd {
-  margin: 0.4rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  color: var(--lys-tekst);
-}
-
 /* Bildeveksler */
 .galleri {
   margin-top: clamp(3rem, 6vw, 5rem);
@@ -867,8 +845,58 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 3rem;
-  align-items: end;
-  margin-top: clamp(3rem, 6vw, 5rem);
+  align-items: start;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+/* Detaljene om leveransen ligger bak én knapp: kunden ser tittel, salgssetning og bildet først, og åpner listen hvis de vil vite mer. */
+.case-mer summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  font: 700 1rem var(--display);
+  list-style: none;
+  cursor: pointer;
+  transition: transform var(--rask) var(--kurve);
+}
+.case-mer summary::-webkit-details-marker {
+  display: none;
+}
+.case-mer summary:hover {
+  transform: translateY(-2px);
+}
+.case-mer summary:active {
+  transform: translateY(1px);
+}
+/* + som blir × når listen er åpen – viser om den er åpen eller lukket, i samme form som plusset i logoen. */
+.case-mer summary::after {
+  content: '+';
+  font-size: 1.4em;
+  line-height: 1;
+  color: var(--turkis);
+  transition: transform var(--middels) var(--kurve);
+}
+.case-mer[open] summary::after {
+  transform: rotate(45deg);
+}
+.case-mer .apen,
+.case-mer[open] .lukket {
+  display: none;
+}
+.case-mer[open] .apen {
+  display: inline;
+}
+.case-mer-innhold {
+  max-width: 42rem;
+  padding-top: 1.5rem;
+  animation: inn var(--middels) var(--kurve);
+}
+.case-mer-innhold > p {
+  color: var(--lys-tekst);
+  margin-bottom: 0.5rem;
 }
 .case h3 {
   font-size: 1.5rem;
@@ -977,30 +1005,104 @@ a {
   font-size: 1.125rem;
   color: var(--lys-tekst);
 }
-.pakker {
+.priser .ramme {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 1.75rem);
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto 1fr; /* kortet spenner over begge radene; ekstra høyde går til raden under fotnoten */
+  column-gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
 }
-.pakke {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1.5rem, 3.5vw, 2.5rem);
-  border-radius: 18px;
-  background: var(--skifer-2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+.priser-hode,
+.priser-fot {
+  grid-column: 1;
 }
-.pakke-lys {
+.priser-fot {
+  grid-row: 2;
+  align-self: start;
+}
+/* Ett kort med en bryter for to valg: begge prisene står i bryteren, så de kan sammenlignes uten å bla. Pakke 2 er pakke 1 + tillegg. */
+.pris-kort {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 20px;
   background: var(--hvit);
   color: var(--skifer);
   box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
 }
-.pakke h3 {
+.pakkevalg {
+  display: none;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.3rem;
+  border-radius: 14px;
+  background: var(--papir);
+  box-shadow: inset 0 0 0 1px var(--linje);
+}
+/* Den mørke flaten glir til valgt pakke. */
+.pakkevalg::before {
+  content: '';
+  position: absolute;
+  inset: 0.3rem auto 0.3rem 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 10px;
+  background: var(--skifer);
+  transition: transform var(--middels) var(--kurve);
+}
+.pris-kort[data-valgt='3d'] .pakkevalg::before {
+  transform: translateX(100%);
+}
+.pakkevalg button {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--skifer);
+  font: 700 0.9375rem/1.2 var(--display);
+  cursor: pointer;
+}
+.pakkevalg button span:last-child {
+  font: 500 0.8125rem var(--tekst);
+  color: var(--dempet);
+}
+.pakkevalg button[aria-pressed='true'],
+.pakkevalg button[aria-pressed='true'] span:last-child {
+  color: var(--hvit);
+}
+.pakkepanel {
+  padding-top: 1.25rem;
+}
+.pakkepanel + .pakkepanel {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--linje);
+}
+/* Med JavaScript: bryteren vises, og panelene ligger i samme rute, så kortet alltid er like høyt (ingen hopp). */
+.pris-kort.har-valg .pakkevalg {
+  display: grid;
+}
+.pris-kort.har-valg .pakkepaneler {
+  display: grid;
+}
+.pris-kort.har-valg .pakkepanel {
+  grid-area: 1 / 1;
+  margin: 0;
+  border: 0;
+  transition: opacity var(--middels) var(--kurve), transform var(--middels) var(--kurve);
+}
+.pris-kort.har-valg .pakkepanel[inert] {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+.pris-kort.har-valg .pakkepanel h3 {
+  display: none; /* navnet står allerede i bryteren */
+}
+.pakkepanel h3 {
   font-size: 1.25rem;
 }
 .pris {
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   font-family: var(--display);
   font-weight: 800;
   font-size: clamp(2.75rem, 6vw, 4rem);
@@ -1014,30 +1116,23 @@ a {
   letter-spacing: 0;
 }
 .pakke-tekst {
-  margin-top: 1rem;
-  color: var(--lys-tekst);
-}
-.pakke-lys .pakke-tekst {
+  margin-top: 0.9rem;
   color: var(--dempet);
 }
-.pakke ul {
+.pakkepanel ul {
   list-style: none;
-  margin: 1.5rem 0 2rem;
+  margin: 1.25rem 0 0;
   padding: 0;
 }
-.pakke li {
-  padding: 0.7rem 0;
-  border-top: 1px solid rgb(255 255 255 / 0.12);
+.pakkepanel li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--linje);
 }
-.pakke-lys li {
-  border-top-color: var(--linje);
-}
-.pakke .knapp {
-  margin-top: auto;
-  align-self: flex-start;
+.pakke-knapp {
+  margin-top: 1.5rem;
 }
 .priser-fot {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   max-width: 48rem;
   color: var(--lys-tekst);
 }
@@ -1200,9 +1295,16 @@ a {
   .topp-indre .knapp {
     white-space: nowrap;
   }
-  .pakker,
-  .fakta {
+  .priser .ramme {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pris-kort {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 2rem;
+  }
+  .priser-fot {
+    grid-row: 3;
   }
   .helt-indre,
   .case-hode,
