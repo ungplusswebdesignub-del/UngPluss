@@ -4,7 +4,7 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 
 ## Windows og kommandoer
 - Vi er på Windows: bruk alltid `npm.cmd`, aldri `npm`.
-- `npm.cmd run dev` – utviklingsserver · `npm.cmd run build` – bygg · `npm.cmd test` – innholds- og nettlesertester (Playwright/Chromium, ca. 50 s)
+- `npm.cmd run forhandsvis` – starter utviklingsserveren og åpner siden i nettleseren (http://localhost:5173/UngPluss/), oppdateres mens du endrer · `npm.cmd run dev` – utviklingsserver · `npm.cmd run build` – bygg · `npm.cmd test` – innholds- og nettlesertester (Playwright/Chromium, ca. 50 s)
 - `npm.cmd run shots` – skjermbilder i tre bredder til `tests/shots/` (bygg først) · `npm.cmd run bilder` – nye Furefjellet-skjermbilder · `npm.cmd run modeller -- "<telefon-mappe>" "<laptop-mappe>"` – nye GLB-filer fra FBX
 - `/synk` henter siste endringer fra GitHub. `/publiser [melding]` bygger, tester, committer og pusher til `main`.
 - Push til `main` publiserer automatisk til GitHub Pages (`.github/workflows/deploy.yml`, som også kjører testene).
