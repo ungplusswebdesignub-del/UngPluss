@@ -337,6 +337,7 @@ describe('priser og Furefjellet-listen', () => {
     const side = await åpne({ viewport: { width: 390, height: 844 } });
     const kort = side.locator('.pris-kort');
     await kort.scrollIntoViewIfNeeded();
+    await side.evaluate(() => document.fonts.ready); // fontbytte mellom målingene ville endret høyden
     const høyde = await kort.evaluate((el) => el.getBoundingClientRect().height);
     expect(await side.getAttribute('[data-velg="grunn"]', 'aria-pressed')).toBe('true');
     expect(await side.$eval('[data-panel="3d"]', (el) => (el as HTMLElement).inert)).toBe(true);
