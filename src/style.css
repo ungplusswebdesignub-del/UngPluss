@@ -596,28 +596,71 @@ a {
   opacity: 0;
   transform: scale(0.9);
 }
-/* Sakte drift (eneste løkke på siden, valgt av brukeren 2026-12-10): hver kote svinger noen få grader fram og tilbake over 1,5–3 minutter, så kotene lever også på mobil og når musen står stille.
-   Står stille til seksjonen er i bildet (.case.synlig, satt av main.ts), så tegnearbeidet ikke går når den ligger utenfor skjermen. */
+/* Kotene er alltid i bevegelse (løkkene på siden, valgt av brukeren 2026-12-10 og 2026-12-13): hver kote går i en langsom bane
+   (forskyvning + litt skala og rotasjon, 16–31 s per runde, annenhver vei), så ringene glir i forhold til hverandre – det er det øyet
+   leser som liv. I tillegg går en lysbølge utover fra midten (opasitet på <use>, 7 s). Alt står stille til seksjonen er i bildet
+   (.case.synlig, satt av main.ts), så det ikke tegnes når den ligger utenfor skjermen. */
 .koter > g > g > g {
   transform-box: view-box;
   transform-origin: 520px 300px;
   animation-name: drift;
-  animation-duration: calc(45s + var(--i) * 10s);
-  animation-timing-function: ease-in-out;
+  animation-duration: calc(16s + var(--i) * 3s);
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
-  animation-direction: alternate;
-  animation-delay: 1s;
+  animation-delay: calc(var(--i) * -2.3s);
   animation-play-state: paused;
 }
-.case.synlig .koter > g > g > g {
+.koter > g:nth-of-type(even) > g > g {
+  animation-direction: reverse;
+}
+.koter use {
+  animation-name: bolge;
+  animation-duration: 7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc((5 - var(--i)) * 0.55s);
+  animation-fill-mode: backwards;
+  animation-play-state: paused;
+}
+.case.synlig .koter > g > g > g,
+.case.synlig .koter use {
   animation-play-state: running;
 }
+/* Åtte punkter rundt en skjev ellipse (i viewBox-enheter, ca. 2,5× på skjermen), så banen er jevn uten stopp. */
 @keyframes drift {
-  from {
-    transform: rotate(calc(var(--f) * -0.14deg));
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
   }
-  to {
-    transform: rotate(calc(var(--f) * 0.14deg));
+  12.5% {
+    transform: translate(9px, -7px) rotate(1.5deg) scale(1.012);
+  }
+  25% {
+    transform: translate(15px, -1px) rotate(2.5deg) scale(1.025);
+  }
+  37.5% {
+    transform: translate(12px, 8px) rotate(2deg) scale(1.015);
+  }
+  50% {
+    transform: translate(2px, 13px) rotate(0deg) scale(0.995);
+  }
+  62.5% {
+    transform: translate(-9px, 9px) rotate(-2deg) scale(0.98);
+  }
+  75% {
+    transform: translate(-14px, 1px) rotate(-2.5deg) scale(0.975);
+  }
+  87.5% {
+    transform: translate(-9px, -7px) rotate(-1.5deg) scale(0.99);
+  }
+}
+@keyframes bolge {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 .case-indre {
