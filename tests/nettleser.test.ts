@@ -506,7 +506,7 @@ describe('mobil', { timeout: 30_000 }, () => {
     const side = await åpne({ viewport: { width: 390, height: 844 } });
     await side.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
-        scrollTo(0, y);
+        scrollTo({ top: y, behavior: 'instant' }); // ikke myk rulling: den når ikke fram før neste steg
         await new Promise((r) => setTimeout(r, 80));
       }
     });

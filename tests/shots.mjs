@@ -27,7 +27,7 @@ try {
     // Scroll gjennom siden som en besøkende, så alle reveals får fyre.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
-        scrollTo(0, y);
+        scrollTo({ top: y, behavior: 'instant' }); // ikke myk rulling: den når ikke fram før neste steg
         await new Promise((r) => setTimeout(r, 120));
       }
       scrollTo(0, 0);

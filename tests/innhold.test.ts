@@ -68,6 +68,12 @@ describe('innhold', () => {
     expect(css).toMatch(/\.knapp-primar\s*\{[^}]*background:\s*var\(--petrol\)/);
   });
 
+  it('har prisene fra forretningsplanen', () => {
+    expect(html).toMatch(/<span>fra<\/span> 5&nbsp;000 <span>kr<\/span>/);
+    expect(html).toMatch(/<span>fra<\/span> 12&nbsp;000 <span>kr<\/span>/);
+    expect(html).toContain('href="#priser"');
+  });
+
   it('nevner hele teamet', () => {
     expect(synligTekst).toContain('Nathaniel, Oscar og Leonard');
   });

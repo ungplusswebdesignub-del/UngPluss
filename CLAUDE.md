@@ -65,6 +65,11 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Ved bygg (`manglendeBilder` i `vite.config.ts`): et skjermbilde som mangler blir en plassholder med filnavnet, og QR-blokken tas bort til en QR-fil finnes – ingen ødelagte bildeikoner, ingen 404.
 - Når Furefjellet er endelig godkjent, skal Furefjellet-siden få en diskret «Utviklet av UngPluss»-lenke i bunnteksten som peker hit. Det gjøres i Furefjellet-repoet.
 
+## Priser
+- Seksjonen `#priser` (mellom «Slik jobber vi» og «Kontakt», «Priser» i menyen) bygger på forretningsplanen/pitchen (2026-12-13): grunnpakke fra 5 000 kr (eget design i Figma, mobiltilpasset, rask kode, kontaktskjema) og skreddersøm + 3D fra 12 000 kr (alt i grunnpakken + 3D-modell, områdekart eller større spesialfunksjoner, prises etter arbeidsmengde). Fastpris avtales før start, og som UB under 140 000 kr i omsetning tar vi ikke MVA. Endres prisene, endres de her, i `index.html` og i innholdstesten.
+- Ikke dikt opp noe utover pitchen: ingen månedspriser, timepris, «mest populær»-merke eller kundeantall. Telefonnummer, budsjett og roller fra pitchen står ikke på siden.
+- Knappene «Spør om …» går til kontaktskjemaet og skriver et startpunkt i meldingen hvis den er tom (`data-pakke`).
+
 ## Team og kontakt
 - Teamet er Nathaniel, Oscar og Leonard. Omtal dem samlet som teamet bak UngPluss Webdesign UB – ikke dikt opp titler eller roller.
 - E-post: Ungplusswebdesignub@gmail.com

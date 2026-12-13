@@ -953,6 +953,96 @@ a {
   color: var(--dempet);
 }
 
+/* ---------- Priser ----------
+   Prisene er fra forretningsplanen (pitchen, 2026-12-13): grunnpakke fra 5 000 kr, skreddersøm + 3D fra 12 000 kr, fastpris, ingen MVA.
+   Mørk bunn som Furefjellet; kortet med 3D er hvitt og veier tyngst (farge og knapp, ingen merkelapp). */
+.priser {
+  background: var(--skifer);
+  color: var(--hvit);
+  padding-block: var(--luft);
+}
+.priser-hode {
+  max-width: 40rem;
+}
+.priser h2 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 800;
+}
+.priser-hode p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  color: var(--lys-tekst);
+}
+.pakker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+.pakke {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-radius: 18px;
+  background: var(--skifer-2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.pakke-lys {
+  background: var(--hvit);
+  color: var(--skifer);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+}
+.pakke h3 {
+  font-size: 1.25rem;
+}
+.pris {
+  margin: 0.75rem 0 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.pris span {
+  font-size: 0.32em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.pakke-tekst {
+  margin-top: 1rem;
+  color: var(--lys-tekst);
+}
+.pakke-lys .pakke-tekst {
+  color: var(--dempet);
+}
+.pakke ul {
+  list-style: none;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+}
+.pakke li {
+  padding: 0.7rem 0;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+.pakke-lys li {
+  border-top-color: var(--linje);
+}
+.pakke .knapp {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.priser-fot {
+  margin-top: 2rem;
+  max-width: 48rem;
+  color: var(--lys-tekst);
+}
+.priser-fot a {
+  color: var(--hvit);
+  text-decoration-color: var(--turkis);
+  text-underline-offset: 0.2em;
+}
+
 /* ---------- Kontakt ---------- */
 
 .kontakt {
@@ -1099,6 +1189,9 @@ a {
 /* ---------- Responsivt ---------- */
 
 @media (max-width: 900px) {
+  .pakker {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .helt-indre,
   .case-hode,
   .case-fot,

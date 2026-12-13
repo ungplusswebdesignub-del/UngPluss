@@ -235,6 +235,14 @@ for (const knapp of document.querySelectorAll<HTMLButtonElement>('[data-kopier]'
   });
 }
 
+// ---------- Pakkeknappene: lenken går til kontaktskjemaet, og meldingen får et startpunkt hvis den er tom ----------
+for (const lenke of document.querySelectorAll<HTMLAnchorElement>('[data-pakke]')) {
+  lenke.addEventListener('click', () => {
+    const melding = document.querySelector<HTMLTextAreaElement>('[data-skjema] textarea[name="melding"]');
+    if (melding && !melding.value.trim()) melding.value = `Vi er interessert i ${lenke.dataset.pakke}. `;
+  });
+}
+
 // ---------- Kontaktskjema: fyller ut en e-post i brukerens eget e-postprogram ----------
 const skjema = document.querySelector<HTMLFormElement>('[data-skjema]');
 skjema?.addEventListener('submit', (e) => {
