@@ -679,34 +679,37 @@ a {
   line-height: 0.9;
 }
 .case-ingress {
-  font-size: 1.125rem;
-  color: var(--lys-tekst);
-  max-width: 36rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--hvit);
+  max-width: 30rem;
 }
+.case-intro .knapp {
+  margin-top: 1.5rem;
+}
+/* Kort fortalt i tre deler – oppdraget, løsningen og valget vi tok (fra pitchen). Rolig tekst, så tittelen og bildet bærer seksjonen. */
 .fakta {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  margin: 3rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  padding-top: 1.5rem;
   border-top: 1px solid rgb(255 255 255 / 0.15);
-}
-.fakta div {
-  flex: 1 1 12rem;
-  padding: 1.5rem 1.5rem 0 0;
 }
 .fakta dt {
   font-size: 0.875rem;
-  color: var(--lys-dempet);
+  color: var(--turkis);
+  font-weight: 600;
 }
 .fakta dd {
-  margin: 0.25rem 0 0;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.5rem, 4.6vw, 3.5rem);
-  white-space: nowrap;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: var(--turkis);
+  margin: 0.4rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--lys-tekst);
 }
 
 /* Bildeveksler */
@@ -1189,7 +1192,8 @@ a {
 /* ---------- Responsivt ---------- */
 
 @media (max-width: 900px) {
-  .pakker {
+  .pakker,
+  .fakta {
     grid-template-columns: minmax(0, 1fr);
   }
   .helt-indre,
