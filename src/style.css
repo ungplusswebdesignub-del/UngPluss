@@ -1096,3 +1096,201 @@ a {
     aspect-ratio: 3 / 4;
   }
 }
+
+/* ---------- Oppstartsskjerm (én gang per økt) ----------
+   Skriptet øverst i index.html setter html.vis-oppstart første gang i økten. Hele forløpet er ren CSS fra første maling og
+   slutter på opasitet 0, med pointer-events: none hele veien – feiler JavaScript, toner skjermen likevel ut og stenger aldri siden.
+   main.ts fjerner bare elementet til slutt. Tidslinje: bokstavene inn (0–0,3 s) · lastelinjen fylles (0,1–1,5 s) ·
+   UNGPLUSS trekkes sammen til UP+ (0,55–1,1 s) · WEBDESIGN UB når linjen er full (1,5 s) · ut (2,05–2,45 s). */
+html.vis-oppstart .oppstart {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--skifer);
+  pointer-events: none;
+  animation: o-ut 400ms var(--kurve) 2.05s forwards;
+}
+.oppstart-innhold {
+  display: grid;
+  justify-items: center;
+  font-size: clamp(2.1rem, 9.5vw, 4.4rem);
+  animation: o-ut-innhold 400ms var(--kurve) 2.05s forwards;
+}
+.oppstart-merke {
+  display: grid;
+  place-items: end center;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--hvit);
+}
+.oppstart-ord,
+.oppstart-logo {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+}
+.oppstart-ord {
+  letter-spacing: -0.01em;
+}
+/* Logoen er 2,1 ganger så stor som ordet. U og P i ordet vokser med samme faktor og krysstones over i logoens bokstaver.
+   --x/--y (i index.html) er målt med Plus Jakarta Sans 800: fra hver bokstav i ordet til målet i logoen, og for logoens U og P tilbake til kilden. */
+.oppstart-logo {
+  font-size: 2.1em;
+  letter-spacing: -0.045em;
+}
+.o-b,
+.o-l {
+  display: inline-block;
+}
+.o-l-u,
+.o-l-pluss {
+  color: var(--turkis);
+}
+.o-l-pluss {
+  font-size: 0.6em;
+  margin-left: 0.04em;
+}
+
+.o-b {
+  animation-name: o-inn;
+  animation-duration: 380ms;
+  animation-timing-function: var(--kurve);
+  animation-delay: calc(50ms + var(--i) * 28ms);
+  animation-fill-mode: both;
+}
+/* Sammentrekningen: alle deler bruker samme varighet og kurve, så krysstoningen U → U og P → P treffer på pikselen. */
+.o-flytt,
+.o-inn-u,
+.o-inn-pluss {
+  animation-name: o-inn, var(--trekk);
+  animation-duration: 380ms, 550ms;
+  animation-timing-function: var(--kurve), cubic-bezier(0.7, 0, 0.2, 1);
+  animation-delay: calc(50ms + var(--i) * 28ms), 550ms;
+  animation-fill-mode: both, forwards;
+}
+.o-flytt {
+  --trekk: o-flytt;
+}
+.o-inn-u {
+  --trekk: o-inn-u;
+}
+.o-inn-pluss {
+  --trekk: o-inn-pluss;
+}
+.o-l-u,
+.o-l-p {
+  animation: o-flytt-logo 550ms cubic-bezier(0.7, 0, 0.2, 1) 550ms both;
+}
+.o-l-pluss {
+  animation: o-pluss 550ms cubic-bezier(0.2, 0.7, 0.2, 1) 650ms both;
+}
+
+.oppstart-linje {
+  display: block;
+  width: 5.4em;
+  height: max(2px, 0.05em);
+  margin-top: 0.42em;
+  border-radius: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.14);
+}
+.oppstart-linje span {
+  display: block;
+  height: 100%;
+  background: var(--turkis);
+  transform-origin: left;
+  animation: o-linje 1400ms cubic-bezier(0.45, 0, 0.25, 1) 100ms both;
+}
+/* Som i referansen: lett, luftig og dempet. Inter 400 i versaler – Plus Jakarta lastes bare i 600–800. */
+.oppstart-under {
+  margin-top: 0.95rem;
+  margin-right: -0.42em; /* sporingen etter siste bokstav, så teksten står midt på */
+  font: 400 clamp(0.72rem, 2.5vw, 1.05rem) / 1 var(--tekst);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--lys-dempet);
+  animation: o-under 450ms var(--kurve) 1.5s both;
+}
+
+@keyframes o-inn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.3em, 0);
+  }
+}
+@keyframes o-flytt {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(2.1);
+  }
+}
+@keyframes o-flytt-logo {
+  from {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(0.476);
+  }
+  40% {
+    opacity: 0;
+  }
+}
+@keyframes o-inn-u {
+  55% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(0.3, 0.9);
+  }
+}
+@keyframes o-inn-pluss {
+  60% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x, 0), var(--y, 0)) scale(0.2);
+  }
+}
+@keyframes o-pluss {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.2);
+  }
+}
+@keyframes o-linje {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes o-under {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5em, 0);
+  }
+}
+@keyframes o-ut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes o-ut-innhold {
+  to {
+    transform: translate3d(0, -0.75rem, 0) scale(0.98);
+  }
+}
+
+/* Heroens innlasting venter til oppstartsskjermen toner ut, så den ikke spilles bak den. Klassen blir stående resten av besøket:
+   å fjerne den ville endret forsinkelsen midt i animasjonene. */
+html.vis-oppstart .inn,
+html.vis-oppstart .inn-ned {
+  animation-delay: calc(2.1s + var(--d, 0) * 70ms);
+}
+html.vis-oppstart .ord-inn span {
+  animation-delay: calc(2.16s + var(--i, 0) * 40ms);
+}

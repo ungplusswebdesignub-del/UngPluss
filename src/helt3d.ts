@@ -463,12 +463,19 @@ export function start(lerret: HTMLCanvasElement): void {
       punkter = new Float32Array(liste);
       plasser();
 
-      mål.lokk = ÅPEN;
-      mål.telefon = 1;
       helt.classList.add('med-3d');
       lerret.dataset.enheter = 'klar';
-      visSkjermer();
-      vekk();
+      // Laptopen åpner seg og skjermene våkner først når oppstartsskjermen toner ut – ellers skjer det bak den.
+      const kom = () => {
+        if (stoppet) return;
+        mål.lokk = ÅPEN;
+        mål.telefon = 1;
+        visSkjermer();
+        vekk();
+      };
+      const venter = document.querySelector('.oppstart') && document.documentElement.dataset.oppstart !== 'ute';
+      if (venter) addEventListener('oppstart-ut', kom, { once: true });
+      else kom();
     },
     () => {
       lerret.dataset.enheter = 'mangler'; // de flate skjermbildene står igjen

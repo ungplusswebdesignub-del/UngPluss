@@ -19,6 +19,7 @@ const feil = [];
 try {
   for (const [navn, width, height] of flater) {
     const page = await browser.newPage({ viewport: { width, height } });
+    await page.addInitScript(() => sessionStorage.setItem('ungpluss-oppstart', '1')); // uten oppstartsskjermen
     page.on('pageerror', (e) => feil.push(`${navn}: JS-feil: ${e.message}`));
     page.on('console', (m) => m.type() === 'error' && console.warn(`${navn}: konsoll: ${m.text()}`));
     await page.goto(url, { waitUntil: 'networkidle' });

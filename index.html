@@ -2,6 +2,9 @@
 <html lang="nb">
   <head>
     <meta charset="UTF-8" />
+    <!-- Oppstartsskjermen vises én gang per økt. Uten JavaScript eller lagring vises den ikke i det hele tatt. -->
+    <style>.oppstart { display: none; }</style>
+    <script>try { if (!sessionStorage.getItem('ungpluss-oppstart')) { sessionStorage.setItem('ungpluss-oppstart', '1'); document.documentElement.classList.add('vis-oppstart'); } } catch (e) {}</script>
     <noscript><style>.helt .nettleser, .helt .telefon { opacity: 1 !important; }</style></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UngPluss – skreddersydde nettsider for bedrifter</title>
@@ -24,6 +27,16 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div class="oppstart" aria-hidden="true">
+      <div class="oppstart-innhold">
+        <div class="oppstart-merke">
+          <span class="oppstart-ord"><span class="o-b o-flytt" style="--i: 0; --x: 1.306em; --y: -0.55em">U</span><span class="o-b o-inn-u" style="--i: 1; --x: 0.583em; --y: -0.55em">N</span><span class="o-b o-inn-u" style="--i: 2; --x: -0.18em; --y: -0.55em">G</span><span class="o-b o-flytt" style="--i: 3; --x: 0.45em; --y: -0.55em">P</span><span class="o-b o-inn-pluss" style="--i: 4; --x: 0.927em; --y: -0.97em">L</span><span class="o-b o-inn-pluss" style="--i: 5; --x: 0.301em; --y: -0.97em">U</span><span class="o-b o-inn-pluss" style="--i: 6; --x: -0.374em; --y: -0.97em">S</span><span class="o-b o-inn-pluss" style="--i: 7; --x: -1.011em; --y: -0.97em">S</span></span>
+          <span class="oppstart-logo"><span class="o-l o-l-u" style="--x: -0.622em; --y: 0.262em">U</span><span class="o-l o-l-p" style="--x: -0.214em; --y: 0.262em">P</span><span class="o-l o-l-pluss">+</span></span>
+        </div>
+        <span class="oppstart-linje"><span></span></span>
+        <span class="oppstart-under">Webdesign UB</span>
+      </div>
+    </div>
     <a class="hopp" href="#innhold">Hopp til innholdet</a>
 
     <header class="topp">

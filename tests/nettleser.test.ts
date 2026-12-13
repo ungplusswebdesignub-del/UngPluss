@@ -36,8 +36,13 @@ const utenWebGL2 = () => {
   } as typeof vanlig;
 };
 
+// Oppstartsskjermen vises én gang per økt. Hver test får en ny økt, så den hoppes over som standard;
+// testene av selve skjermen slår den på med { oppstart: true }.
+const sesjonSett = () => sessionStorage.setItem('ungpluss-oppstart', '1');
+
 async function åpne(valg: BrowserContextOptions = {}, { webgl = false } = {}): Promise<Page> {
   const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...valg });
+  await kontekst.addInitScript(sesjonSett);
   if (!webgl) await kontekst.addInitScript(utenWebGL2);
   const side = await kontekst.newPage();
   side.on('console', (m) => m.type() === 'error' && feil.push(m.text()));
@@ -209,6 +214,78 @@ describe('full bevegelse', { timeout: 30_000 }, () => {
     await side.waitForFunction(() => document.querySelector('.kopier-status')?.textContent);
     expect(await side.textContent('.kopier-status')).toContain('Kopiert');
     expect(await side.evaluate(() => navigator.clipboard.readText())).toBe('Ungplusswebdesignub@gmail.com');
+  });
+});
+
+describe('oppstartsskjerm', { timeout: 30_000 }, () => {
+  // Registrerer tilstanden i hver bilderamme fra første maling, så rekkefølgen kan sjekkes etterpå uten faste ventetider.
+  const måler = () => {
+    const prøver: { linje: number; ordU: number; logoU: number; under: number }[] = [];
+    (window as unknown as { prøver: typeof prøver }).prøver = prøver;
+    const tall = (s: string | null) => (s ? parseFloat(s) : NaN);
+    const skala = (el: Element | null) => (el ? new DOMMatrix(getComputedStyle(el).transform).a : NaN);
+    const ramme = () => {
+      const o = document.querySelector('.oppstart');
+      if (!o) return;
+      const st = (sel: string) => getComputedStyle(o.querySelector(sel)!).opacity;
+      if (getComputedStyle(o).display !== 'none')
+        prøver.push({ linje: skala(o.querySelector('.oppstart-linje span')), ordU: tall(st('.o-b')), logoU: tall(st('.o-l-u')), under: tall(st('.oppstart-under')) });
+      requestAnimationFrame(ramme);
+    };
+    requestAnimationFrame(ramme);
+  };
+
+  async function åpneMedOppstart(init?: () => void) {
+    const kontekst = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await kontekst.addInitScript(utenWebGL2);
+    await kontekst.addInitScript(måler);
+    if (init) await kontekst.addInitScript(init);
+    const side = await kontekst.newPage();
+    const egneFeil: string[] = [];
+    side.on('console', (m) => m.type() === 'error' && egneFeil.push(m.text()));
+    side.on('pageerror', (e) => egneFeil.push(e.message));
+    await side.goto(url, { waitUntil: 'domcontentloaded' });
+    return { side, egneFeil };
+  }
+
+  it('UNGPLUSS blir til UP+, WEBDESIGN UB kommer når linjen er full, og skjermen slipper taket', async () => {
+    const { side, egneFeil } = await åpneMedOppstart();
+    expect(await side.evaluate(() => document.documentElement.classList.contains('vis-oppstart'))).toBe(true);
+    expect(await side.textContent('.oppstart-ord')).toBe('UNGPLUSS');
+    expect(await side.$eval('.oppstart', (el) => getComputedStyle(el).pointerEvents)).toBe('none'); // stenger aldri siden
+
+    // Skjermen fjernes av seg selv, og siden under kan brukes.
+    await side.waitForFunction(() => !document.querySelector('.oppstart'), null, { timeout: 15_000 });
+    expect(await side.evaluate(() => document.documentElement.dataset.oppstart)).toBe('ute');
+
+    const prøver = await side.evaluate(() => (window as unknown as { prøver: { linje: number; ordU: number; logoU: number; under: number }[] }).prøver);
+    expect(prøver.length).toBeGreaterThan(5);
+    // Fase 1: UNGPLUSS står, linjen har så vidt begynt, logoen er ikke kommet.
+    expect(prøver.some((p) => p.ordU > 0.9 && p.linje < 0.5 && p.logoU < 0.1)).toBe(true);
+    // Fase 2: den turkise U-en i UP+ blir helt synlig.
+    expect(prøver.some((p) => p.logoU > 0.99)).toBe(true);
+    // Fase 3: WEBDESIGN UB vises – og aldri før linjen er full.
+    expect(prøver.some((p) => p.under > 0.99)).toBe(true);
+    expect(prøver.filter((p) => p.under > 0.02).every((p) => p.linje > 0.98)).toBe(true);
+    expect(egneFeil).toEqual([]);
+
+    // Samme økt: ny lasting viser ingen oppstartsskjerm.
+    await side.reload({ waitUntil: 'domcontentloaded' });
+    expect(await side.evaluate(() => document.documentElement.classList.contains('vis-oppstart'))).toBe(false);
+    await side.waitForFunction(() => !document.querySelector('.oppstart'));
+  });
+
+  it('vises ikke når nettleseren ikke gir tilgang til sessionStorage', async () => {
+    const { side, egneFeil } = await åpneMedOppstart(() =>
+      Object.defineProperty(window, 'sessionStorage', {
+        get() {
+          throw new Error('blokkert');
+        },
+      }),
+    );
+    expect(await side.evaluate(() => document.documentElement.classList.contains('vis-oppstart'))).toBe(false);
+    await side.waitForFunction(() => !document.querySelector('.oppstart'));
+    expect(egneFeil).toEqual([]);
   });
 });
 

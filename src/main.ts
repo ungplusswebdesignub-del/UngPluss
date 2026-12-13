@@ -4,6 +4,26 @@ const rot = document.documentElement;
 
 // Manglende bilder håndteres ved bygg (vite.config.ts), så siden viser aldri ødelagte bildeikoner.
 
+// ---------- Oppstartsskjermen (én gang per økt) ----------
+// Forløpet og uttoningen er ren CSS. Her sies det bare fra når skjermen begynner å tone ut (3D-laptopen åpner seg da),
+// og elementet fjernes når den er borte. Tidsavbruddet rydder også om animasjonshendelsene aldri kommer (f.eks. i en bakgrunnsfane).
+const oppstart = document.querySelector<HTMLElement>('.oppstart');
+if (oppstart && !rot.classList.contains('vis-oppstart')) oppstart.remove();
+else if (oppstart) {
+  const slipp = () => {
+    if (rot.dataset.oppstart === 'ute') return;
+    rot.dataset.oppstart = 'ute';
+    dispatchEvent(new Event('oppstart-ut'));
+  };
+  const ferdig = () => {
+    slipp();
+    oppstart.remove();
+  };
+  oppstart.addEventListener('animationstart', (e) => e.target === oppstart && e.animationName === 'o-ut' && slipp());
+  oppstart.addEventListener('animationend', (e) => e.target === oppstart && e.animationName === 'o-ut' && ferdig());
+  setTimeout(ferdig, Math.max(0, 2900 - performance.now()));
+}
+
 // ---------- Heroen i 3D: kote-terreng, laptop og telefon (Three.js) ----------
 // Lastes som egen fil etter første maling. Uten WebGL2 fjernes lerretet, og de flate skjermbildene står som før.
 const lerret = document.querySelector<HTMLCanvasElement>('canvas.helt-3d');
