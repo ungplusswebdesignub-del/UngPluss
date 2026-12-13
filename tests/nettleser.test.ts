@@ -349,10 +349,12 @@ describe('priser og Furefjellet-listen', () => {
     expect(await side.$eval('[data-panel="3d"]', (el) => (el as HTMLElement).inert)).toBe(true);
 
     await side.click('[data-velg="3d"]');
+    // Det gamle panelet forsvinner straks – aldri to halvgjennomsiktige paneler oppå hverandre.
+    expect(await side.$eval('[data-panel="grunn"]', (el) => getComputedStyle(el).opacity)).toBe('0');
     expect(await side.getAttribute('[data-velg="3d"]', 'aria-pressed')).toBe('true');
     expect(await side.$eval('[data-panel="grunn"]', (el) => (el as HTMLElement).inert)).toBe(true);
     await side.waitForFunction(() => getComputedStyle(document.querySelector('[data-panel="3d"]')!).opacity === '1');
-    expect(await side.textContent('.pakke-knapp')).toBe('Spør om skreddersøm + 3D');
+    expect(await side.textContent('.pakke-knapp')).toBe('Spør om 3D-pakken');
     expect(await kort.evaluate((el) => el.getBoundingClientRect().height)).toBe(høyde);
 
     // Knappen tar deg til skjemaet med et startpunkt i meldingen.

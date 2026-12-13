@@ -11,6 +11,8 @@
   --dempet: #55646e;
   --lys-tekst: #d5dde2;
   --lys-dempet: #b9c5cc;
+  /* Skygger tones mot skifer i stedet for svart (RGB-tripel, brukes som rgb(var(--skygge) / 0.5)). */
+  --skygge: 13 20 26;
 
   --display: 'Plus Jakarta Sans', system-ui, sans-serif;
   --tekst: 'Inter', system-ui, sans-serif;
@@ -765,7 +767,7 @@ a {
 .galleri-vis .skjerm {
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -40px rgb(var(--skygge) / 0.6);
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform var(--middels) var(--kurve);
 }
@@ -817,6 +819,7 @@ a {
   width: min(1400px, 94vw);
   max-width: none;
   max-height: 94vh;
+  max-height: 94svh; /* svh: adresselinjen på mobil skjuler ikke bunnen */
   padding: 0;
   border: 0;
   background: transparent;
@@ -828,6 +831,7 @@ a {
 .lysboks img {
   width: 100%;
   max-height: 84vh;
+  max-height: 84svh;
   object-fit: contain;
   border-radius: 10px;
 }
@@ -1035,7 +1039,7 @@ a {
   border-radius: 20px;
   background: var(--hvit);
   color: var(--skifer);
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  box-shadow: 0 30px 60px -30px rgb(var(--skygge) / 0.55);
 }
 .pakkevalg {
   display: none;
@@ -1099,6 +1103,7 @@ a {
   transition: opacity var(--middels) var(--kurve), transform var(--middels) var(--kurve);
 }
 .pris-kort.har-valg .pakkepanel[inert] {
+  transition: none; /* det gamle panelet forsvinner straks, så de to aldri ligger halvgjennomsiktige oppå hverandre */
   opacity: 0;
   transform: translate3d(0, 8px, 0);
 }
@@ -1492,7 +1497,7 @@ html.vis-oppstart .oppstart {
 .oppstart-under {
   margin-top: 0.95rem;
   margin-right: -0.42em; /* sporingen etter siste bokstav, så teksten står midt på */
-  font: 400 clamp(0.72rem, 2.5vw, 1.05rem) / 1 var(--tekst);
+  font: 400 clamp(0.8rem, 2.5vw, 1.05rem) / 1 var(--tekst);
   letter-spacing: 0.42em;
   text-transform: uppercase;
   color: var(--lys-dempet);

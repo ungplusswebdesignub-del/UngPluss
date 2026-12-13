@@ -242,7 +242,7 @@ if (prisKort) {
   const valg = [...prisKort.querySelectorAll<HTMLButtonElement>('[data-velg]')];
   const paneler = [...prisKort.querySelectorAll<HTMLElement>('[data-panel]')];
   const knapp = prisKort.querySelector<HTMLAnchorElement>('.pakke-knapp');
-  const tekst = { grunn: ['grunnpakken', 'Spør om grunnpakken'], '3d': ['skreddersøm med 3D', 'Spør om skreddersøm + 3D'] } as const;
+  const tekst = { grunn: ['grunnpakken', 'Spør om grunnpakken'], '3d': ['skreddersøm med 3D', 'Spør om 3D-pakken'] } as const;
   const velg = (id: keyof typeof tekst) => {
     prisKort.dataset.valgt = id;
     for (const v of valg) v.setAttribute('aria-pressed', String(v.dataset.velg === id));

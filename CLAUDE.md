@@ -22,7 +22,7 @@ Nettsiden til UngPluss Webdesign UB (Vite + TypeScript). Live: https://ungplussw
 - Knappetekst sier hva som skjer: «Skriv e-posten», «Kopier adressen», «Åpne Furefjellet».
 
 ## Farger og uttrykk
-- Farger og fonter står som CSS-variabler øverst i `src/style.css` – bruk dem, ikke nye hex-verdier.
+- Farger og fonter står som CSS-variabler øverst i `src/style.css` – bruk dem, ikke nye hex-verdier. Skygger tones mot skifer med `rgb(var(--skygge) / …)`, aldri ren svart.
 - Skifer og hvit bærer siden, turkis er merkevarefargen (logoen, tellekotene, markeringer på mørk bunn). Petrol (`--petrol`, dyp blågrønn) er handlingsfargen: primærknapper og markeringer på lys bunn, med hvit tekst. Ingen oransje eller korall.
 - Ingen AI-klisjédekor: ingen gnister/stjerner, glød- eller blur-blobs, pyntegradienter, ikoner som bare pynter, piller/badges over overskrifter eller pilsymboler etter knappetekst. Struktur (streker, nummer) brukes bare når innholdet faktisk er en rekkefølge.
 
